@@ -75,7 +75,11 @@
             `<section id="tab-${t.id}" data-testid="section-${t.id}" role="tabpanel" class="hidden space-y-6 animate-pop"></section>`
         ).join('');
 
-        tabs.forEach(t => EP.modules[t.id].render(document.getElementById(`tab-${t.id}`), topic[t.id]));
+        const ctx = {
+            topicId: topic.id,
+            onAnswer: (q, correct) => EP.progress.record(topic.id, q.id, correct)
+        };
+        tabs.forEach(t => EP.modules[t.id].render(document.getElementById(`tab-${t.id}`), topic[t.id], ctx));
 
         if (topic.footerTip) {
             document.getElementById('app-footer-tip').innerHTML = topic.footerTip;

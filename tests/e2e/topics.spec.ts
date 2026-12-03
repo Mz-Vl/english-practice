@@ -30,7 +30,7 @@ for (const entry of readyTopics) {
             test('trainer accepts a correct answer', async ({ topic: page }) => {
                 await page.open(entry.id, 'trainer');
                 expect((await page.progress()).total).toBe(topic.trainer.questions.length);
-                await page.answer(entry.id, true);
+                await page.answer(true);
                 await expect(page.feedback).toHaveAttribute('data-result', 'correct');
             });
         }

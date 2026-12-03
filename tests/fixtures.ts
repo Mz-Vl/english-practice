@@ -2,10 +2,12 @@ import { test as base, expect } from '@playwright/test';
 import fs from 'fs';
 import { HomePage } from './pages/home.page';
 import { TopicPage } from './pages/topic.page';
+import { DailyPage } from './pages/daily.page';
 
 type Fixtures = {
     home: HomePage;
     topic: TopicPage;
+    daily: DailyPage;
     /** JS errors collected during the test. Asserted automatically after every test. */
     jsErrors: string[];
 };
@@ -46,6 +48,10 @@ export const test = base.extend<Fixtures>({
 
     topic: async ({ page }, use) => {
         await use(new TopicPage(page));
+    },
+
+    daily: async ({ page }, use) => {
+        await use(new DailyPage(page));
     }
 });
 

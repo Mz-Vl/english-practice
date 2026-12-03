@@ -22,6 +22,9 @@ export default defineConfig({
         // Topic content validation (no browser): schema, unique IDs, valid answers.
         { name: 'content', testDir: './tests/content' },
 
+        // Pure logic (spaced repetition, streak, daily queue) in Node.
+        { name: 'unit', testDir: './tests/unit' },
+
         // E2E on desktop and mobile (both on Chromium to keep CI fast).
         { name: 'desktop-chrome', testDir: './tests/e2e', use: { ...devices['Desktop Chrome'] } },
         { name: 'mobile-chrome', testDir: './tests/e2e', use: { ...devices['Pixel 7'] } }
