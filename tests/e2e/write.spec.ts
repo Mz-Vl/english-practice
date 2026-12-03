@@ -11,9 +11,12 @@ test.describe('Write it yourself', () => {
     });
 
     test('a correct answer is accepted, shown in the sentence and saved to progress', async ({ topic, page }) => {
+        // The category often names the answer ("avoid + -ing"), so it is hidden until the check.
+        await expect(topic.writeCategory).toBeEmpty();
         const task = await topic.write(true);
 
         await expect(topic.writeFeedback).toHaveAttribute('data-result', 'correct');
+        await expect(topic.writeCategory).toHaveText(task.category);
         await expect(page.getByTestId('write-feedback-title')).toHaveText('✅ Правильно!');
         await expect(topic.writeSentence).toContainText(task.answers[0]);
         await expect(topic.writeYours).toBeEmpty();
@@ -41,8 +44,11 @@ test.describe('Write it yourself', () => {
     test('hint and empty input', async ({ topic }) => {
         const task = await topic.currentTask();
         await expect(topic.writeHint).toBeHidden();
+        await expect(topic.writeCategory).toBeEmpty();
         await topic.writeHintButton.click();
         await expect(topic.writeHint).toHaveText(`💡 ${task.hint}`);
+        // Asking for a hint also reveals the category.
+        await expect(topic.writeCategory).toHaveText(task.category);
         await expect(topic.writeInput).toBeFocused();
 
         // Submitting nothing is not counted as an answer.

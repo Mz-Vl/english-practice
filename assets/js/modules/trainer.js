@@ -4,8 +4,10 @@
  * Data (topic.trainer):
  *   filters: [{ id, label, match: { <question field>: <value> } }]  — "All" is added automatically
  *   questions: [{ id, type, tricky, category, context, sentence (with ___), translation,
- *                 options[], correct (index), tenseName, explanation, visualHint }]
- *   hideFilters?: true  — hide the filter row (used by the daily mix)
+ *                 options[], correct (index), tenseName, explanation, visualHint,
+ *                 source? }]   — shown above the question from the start (the daily mix puts the topic here)
+ *   The category often names the answer ("should have + V3"), so it is shown only after answering.
+ *   hideFilters?: true  — hide the filter row and the session stats (used by the daily mix: it has its own)
  *   restartLabel?      — text of the restart button
  *   ordered?: true      — keep the given order instead of shuffling (the daily mix is already prioritised)
  *
@@ -41,7 +43,7 @@
     function template(data) {
         const filters = [{ id: 'all', label: `Усі (${data.questions.length})` }, ...(data.filters || [])];
         return `
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="${data.hideFilters ? 'hidden' : 'flex'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div class="${data.hideFilters ? 'hidden' : 'flex'} flex-wrap items-center gap-1.5" data-testid="trainer-filters">
                     ${filters.map(f => `
                         <button type="button" data-action="filter" data-filter="${esc(f.id)}" data-testid="filter-${esc(f.id)}" class="${FILTER_IDLE}">${esc(f.label)}</button>`).join('')}
@@ -59,7 +61,7 @@
             <div data-ref="card" data-testid="quiz-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm max-w-3xl mx-auto">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
                     <span data-ref="progressText" data-testid="quiz-progress"></span>
-                    <span data-ref="category" class="text-indigo-600 dark:text-indigo-400"></span>
+                    <span data-ref="category" data-testid="quiz-category" class="text-right text-indigo-600 dark:text-indigo-400"></span>
                 </div>
                 <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-6">
                     <div data-ref="progressBar" class="h-full bg-indigo-600 transition-all duration-300 rounded-full" style="width: 5%"></div>
@@ -185,7 +187,7 @@
                 ref('card').dataset.topic = q.__topicId || ctx.topicId || '';
                 ref('card').dataset.qid = String(q.id);
                 ref('progressText').textContent = `Питання ${state.idx + 1} з ${state.queue.length}`;
-                ref('category').textContent = q.category;
+                ref('category').textContent = q.source || '';
                 ref('progressBar').style.width = `${Math.max(5, (state.idx / state.queue.length) * 100)}%`;
                 ref('context').textContent = q.context;
                 ref('sentence').innerHTML = esc(q.sentence).replace('___',
@@ -238,6 +240,7 @@
                     ? '<span class="text-emerald-600 dark:text-emerald-400 text-xl">✓</span> <span>Точно в ціль!</span>'
                     : '<span class="text-rose-600 dark:text-rose-400 text-xl">✕</span> <span>Трохи не той відтінок сенсу</span>';
                 ref('fbTense').textContent = q.tenseName;
+                ref('category').textContent = [q.source, q.category].filter(Boolean).join(' · ');
                 ref('fbExplanation').textContent = q.explanation;
                 ref('fbHint').textContent = `Схема: ${q.visualHint}`;
                 ref('nextBtn').textContent = state.idx + 1 >= state.queue.length ? 'Завершити сесію 🏆' : 'Наступне питання →';

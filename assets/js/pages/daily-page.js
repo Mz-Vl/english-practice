@@ -9,23 +9,24 @@
     const plural = EP.util.plural;
     const DAYS = ['день', 'дні', 'днів'];
 
-    function statTile(testid, icon, label, valueHtml) {
+    // Compact stat: small enough that four fit in one row on a phone, so the question stays above the fold.
+    function miniStat(testid, icon, label, valueHtml) {
         return `
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${icon} ${esc(label)}</div>
-                <div data-testid="${testid}" class="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">${valueHtml}</div>
+            <div class="min-w-0 text-center lg:text-left">
+                <div data-testid="${testid}" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${valueHtml}</div>
+                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">${icon} ${esc(label)}</div>
             </div>`;
     }
 
     function layout() {
         return `
-            <div class="space-y-6">
+            <div class="space-y-4 sm:space-y-6">
                 <div class="max-w-2xl space-y-1">
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">🔥 Щоденна практика</h2>
-                    <p class="text-sm text-slate-600 dark:text-slate-400">${EP.srs.DAILY_SIZE} питань з усіх тем: спершу те, що пора повторити, потім нове. Помилки повертаються завтра, правильні відповіді — щоразу пізніше.</p>
+                    <p class="hidden sm:block text-sm text-slate-600 dark:text-slate-400">${EP.srs.DAILY_SIZE} питань з усіх тем: спершу те, що пора повторити, потім нове. Помилки повертаються завтра, правильні відповіді — щоразу пізніше.</p>
                 </div>
 
-                <div data-ref="stats" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></div>
+                <div data-ref="stats" data-testid="daily-stats" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6"></div>
 
                 <div data-ref="trainer"></div>
 
@@ -51,7 +52,7 @@
         const pct = Math.min(100, Math.round((s.todayAnswered / s.goal) * 100));
         const done = s.todayAnswered >= s.goal;
         el.innerHTML = `
-            <div class="col-span-2 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="lg:flex-1 min-w-0">
                 <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     <span>🎯 Ціль на сьогодні</span>
                     <span data-testid="daily-today" class="${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">${s.todayAnswered} / ${s.goal}</span>
@@ -61,10 +62,12 @@
                 </div>
                 <div class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">${done ? '✅ Ціль виконано — серія продовжується!' : `Ще ${s.goal - s.todayAnswered} ${plural(s.goal - s.todayAnswered, ['відповідь', 'відповіді', 'відповідей'])} до цілі`}</div>
             </div>
-            ${statTile('daily-streak', '🔥', 'Серія днів', `${s.streak} ${plural(s.streak, DAYS)}`)}
-            ${statTile('daily-due', '🔁', 'На повторення', String(s.due))}
-            ${statTile('daily-mastered', '🏆', 'Засвоєно', `${s.mastered} <span class="text-sm font-semibold text-slate-400">з ${s.total}</span>`)}
-            ${statTile('daily-learning', '📚', 'Вчу / нові', `${s.learning} <span class="text-sm font-semibold text-slate-400">/ ${s.new}</span>`)}`;
+            <div class="grid grid-cols-4 gap-2 lg:gap-5 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 lg:pl-6">
+                ${miniStat('daily-streak', '🔥', 'Серія', `${s.streak} ${plural(s.streak, DAYS)}`)}
+                ${miniStat('daily-due', '🔁', 'Повторити', String(s.due))}
+                ${miniStat('daily-mastered', '🏆', 'Засвоєно', `${s.mastered} <span class="text-xs font-semibold text-slate-400">з ${s.total}</span>`)}
+                ${miniStat('daily-learning', '📚', 'Вчу / нові', `${s.learning} <span class="text-xs font-semibold text-slate-400">/ ${s.new}</span>`)}
+            </div>`;
     }
 
     function download(filename, text) {
@@ -119,7 +122,7 @@
             const questions = queue.map(it => ({
                 ...it.question,
                 __topicId: it.topicId,
-                category: `${it.topicTitle} · ${it.question.category}`
+                source: it.topicTitle
             }));
             EP.modules.trainer.render(container, { questions, filters: [], hideFilters: true, ordered: true, restartLabel: 'Нова порція 🔄' }, {
                 onAnswer: (q, correct) => EP.progress.record(q.__topicId, q.id, correct),

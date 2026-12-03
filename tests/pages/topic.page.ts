@@ -32,6 +32,7 @@ export class TopicPage {
 
     // Trainer
     readonly quizCard: Locator;
+    readonly quizCategory: Locator;
     readonly quizProgress: Locator;
     readonly quizContext: Locator;
     readonly quizSentence: Locator;
@@ -49,6 +50,7 @@ export class TopicPage {
 
     // Write it yourself
     readonly writeCard: Locator;
+    readonly writeCategory: Locator;
     readonly writeProgress: Locator;
     readonly writeSentence: Locator;
     readonly writeActive: Locator;
@@ -87,6 +89,7 @@ export class TopicPage {
         this.versusTitle = page.getByTestId('versus-title');
 
         this.quizCard = page.getByTestId('quiz-card');
+        this.quizCategory = page.getByTestId('quiz-category');
         this.quizProgress = page.getByTestId('quiz-progress');
         this.quizContext = page.getByTestId('quiz-context');
         this.quizSentence = page.getByTestId('quiz-sentence');
@@ -103,6 +106,7 @@ export class TopicPage {
         this.restart = page.getByTestId('restart');
 
         this.writeCard = page.getByTestId('write-card');
+        this.writeCategory = page.getByTestId('write-category');
         this.writeProgress = page.getByTestId('write-progress');
         this.writeSentence = page.getByTestId('write-sentence');
         this.writeActive = page.getByTestId('write-active');

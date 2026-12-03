@@ -27,6 +27,14 @@ test.describe('Trainer', () => {
         await expect(topic.statAccuracy).toHaveText('50%');
     });
 
+    test('the category is shown only after answering (it can give the answer away)', async ({ topic }) => {
+        await expect(topic.quizCategory).toBeEmpty();
+        const q = await topic.answer(false);
+        await expect(topic.quizCategory).toHaveText(q.category);
+        await topic.nextButton.click();
+        await expect(topic.quizCategory).toBeEmpty();
+    });
+
     test('options are locked after answering (a second click is not counted)', async ({ topic }) => {
         const q = await topic.answer(true);
         for (let i = 0; i < q.options.length; i++) {

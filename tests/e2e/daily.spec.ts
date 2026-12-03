@@ -28,13 +28,23 @@ test.describe('Daily mix', () => {
         const expected = readyTopics.slice(0, DAILY_SIZE).map(t => t.id);
         const seen: string[] = [];
         for (let i = 0; i < expected.length; i++) {
+            const current = await topic.currentQuestion();
+            // Before answering: only the topic, the question's category could give the answer away.
+            await expect(topic.quizCategory).toHaveText(topics[current.topicId].title);
             const q = await topic.answer(true);
             seen.push(q.topicId);
-            // The category shows which topic the question comes from.
-            await expect(topic.quizCard).toContainText(topics[q.topicId].title);
+            await expect(topic.quizCategory).toHaveText(`${topics[q.topicId].title} · ${q.category}`);
             await topic.nextButton.click();
         }
         expect(seen).toEqual(expected);
+    });
+
+    test('the first question is visible without scrolling', async ({ daily, topic }) => {
+        await daily.open();
+        await expect(daily.today).toBeVisible();
+        // The stats are one compact card, so on a phone the sentence and most options fit on the first screen.
+        await expect(topic.quizSentence).toBeInViewport({ ratio: 1 });
+        await expect(topic.option(2)).toBeInViewport({ ratio: 1 });
     });
 
     test('answers are saved and survive a reload', async ({ daily, topic, page }) => {
