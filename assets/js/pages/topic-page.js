@@ -1,6 +1,6 @@
 /**
- * Сторінка теми: topic.html?id=<topic-id>#<tab>
- * Завантажує файл даних теми з реєстру, будує вкладки з модулів і рендерить їх.
+ * Topic page: topic.html?id=<topic-id>#<tab>
+ * Loads the topic data file from the registry, builds tabs from modules and renders them.
  */
 (function (EP) {
     'use strict';
@@ -98,7 +98,7 @@
         header.addEventListener('click', e => {
             const btn = e.target.closest('[data-tab]');
             if (!btn) return;
-            // Хеш робить вкладку адресованою: topic.html?id=...#trainer
+            // The hash makes each tab linkable: topic.html?id=...#trainer
             if (location.hash !== `#${btn.dataset.tab}`) history.replaceState(null, '', `#${btn.dataset.tab}`);
             switchTab(btn.dataset.tab);
         });

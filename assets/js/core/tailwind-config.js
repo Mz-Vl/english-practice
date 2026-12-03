@@ -1,5 +1,5 @@
-// Конфігурація Tailwind Play CDN. Підключається одразу після cdn.tailwindcss.com.
-// Захист: якщо CDN недоступний, сторінка працює без стилів, але без JS-помилок.
+// Tailwind Play CDN config. Loaded right after cdn.tailwindcss.com.
+// Guarded: if the CDN is unavailable the page renders unstyled, but without JS errors.
 if (window.tailwind) tailwind.config = {
     darkMode: 'class',
     theme: {

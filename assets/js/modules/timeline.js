@@ -1,11 +1,11 @@
 /**
- * Модуль «Візуальна карта»: вибір часу + SVG-таймлайн + картка з поясненням.
+ * "Tense map" module: tense picker + SVG timeline + explanation card.
  *
- * Дані (topic.timeline):
+ * Data (topic.timeline):
  *   intro: { label, html }
  *   cheatSheet?: { buttonLabel, title, formulas: [{ tone: 'perfect'|'continuous', title, description, formula }] }
  *   selectorLabel, legend: { perfect, continuous }
- *   steps?: { perfect: [3 підписи], continuous: [3 підписи] }  — підписи кроків анімації (є значення за замовчуванням)
+ *   steps?: { perfect: [3 labels], continuous: [3 labels] }  — animation step labels (defaults provided)
  *   items: [{ id, name, shortTime, category: 'perfect'|'continuous', badgeText, essence, nuance,
  *             formula, markers[], scenarioTag, exampleEn (HTML), exampleUa, exampleWhy,
  *             timeline: { startX, anchorX, startLabel, anchorLabel, subNote } }]
@@ -174,22 +174,22 @@
     }
 
     // ---------------------------------------------------------------
-    // Анімація таймлайну: покроково показуємо СМИСЛ часу.
-    //   Perfect:    ① точка дії → ② місток малюється до якоря → ③ результат на якорі
-    //   Continuous: ① старт процесу → ② смуга росте до якоря → ③ «досі триває» на якорі
+    // Timeline animation: reveals the MEANING of a tense step by step.
+    //   Perfect:    ① action point → ② bridge is drawn to the anchor → ③ result at the anchor
+    //   Continuous: ① process starts → ② bar grows to the anchor → ③ "still going" at the anchor
     // ---------------------------------------------------------------
     const DEFAULT_STEPS = {
         perfect: ['Дія відбулась', 'Місток до моменту', 'Результат на момент'],
         continuous: ['Процес стартував', 'Триває без перерви', 'Досі триває на момент']
     };
 
-    // Тайминг фаз (мс від початку). Сумарно ~2.6 с — достатньо, щоб устигнути простежити.
+    // Phase timing (ms from start). ~2.6 s in total: long enough to follow along.
     const T = {
-        start: 0,       // ① поява точки старту
-        link: 650,      // ② початок містка / росту смуги
+        start: 0,       // ① start point appears
+        link: 650,      // ② bridge / bar starts growing
         linkDur: 1300,
-        anchor: 2000,   // ③ поява якоря та підпису
-        note: 2400      // нижня підказка
+        anchor: 2000,   // ③ anchor and its label appear
+        note: 2400      // bottom hint
     };
 
     const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -214,7 +214,7 @@
         continuous: { active: 'bg-amber-500 text-white shadow-sm', done: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' }
     };
 
-    // Повні назви класів (не збираємо їх з частин), щоб їх знаходив і Tailwind CDN, і майбутня збірка CSS.
+    // Full class names (never concatenated) so both the Tailwind CDN and a future CSS build can find them.
     const SVG_COLORS = {
         perfect: {
             anchorLine: 'stroke-emerald-500/70', startDot: 'fill-emerald-500', ping: 'fill-emerald-500/25',
@@ -229,13 +229,13 @@
     const prefersReducedMotion = () =>
         !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    /** SVG-розмітка у фінальному стані; анімація лише «проявляє» її по кроках. */
+    /** SVG markup in its final state; the animation only reveals it step by step. */
     function timelineMarkup(tense) {
         const { startX, anchorX, startLabel, anchorLabel, subNote } = tense.timeline;
         const isPerfect = tense.category === 'perfect';
         const c = SVG_COLORS[tense.category] || SVG_COLORS.perfect;
 
-        // Якщо якір — не «ЗАРАЗ», показуємо окрему вертикаль моменту відліку.
+        // When the anchor is not NOW, draw a separate vertical line for the reference moment.
         const anchorLine = anchorX !== 400 ? `
             <line data-anim="anchor-line" x1="${anchorX}" y1="50" x2="${anchorX}" y2="170" stroke-width="2" stroke-dasharray="4,4"
                   class="${c.anchorLine}" />` : '';
@@ -303,8 +303,8 @@
     }
 
     /**
-     * Малює таймлайн і програє покрокову анімацію.
-     * Повертає функцію зупинки (викликається перед наступним малюванням).
+     * Draws the timeline and plays the step-by-step animation.
+     * Returns a stop function (called before the next draw).
      */
     function drawTimeline(layer, stepsList, tense, stepLabels) {
         const labels = stepLabels || DEFAULT_STEPS[tense.category] || DEFAULT_STEPS.perfect;
@@ -324,7 +324,7 @@
 
         const reduced = prefersReducedMotion() || typeof Element.prototype.animate !== 'function';
         if (reduced) {
-            setStep(stepsList, tense, labels.length); // усі кроки «виконані», схема у фінальному стані
+            setStep(stepsList, tense, labels.length); // all steps done, diagram in its final state
             return stop;
         }
 
@@ -334,13 +334,13 @@
         };
         const at = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-        // ① старт
+        // ① start
         setStep(stepsList, tense, 0);
         play(el('start'), POP, T.start, 450);
         play(el('start-label'), FADE_UP, T.start + 150, 400);
         play(el('anchor-line'), [{ opacity: 0 }, { opacity: 1 }], T.start, 500, 'ease-out');
 
-        // ② зв'язок: місток або смуга тривалості
+        // ② link: bridge or duration bar
         at(T.link, () => setStep(stepsList, tense, 1));
 
         if (tense.category === 'perfect') {
@@ -350,7 +350,7 @@
             bridge.style.strokeDasharray = `${length}`;
             play(bridge, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], T.link, T.linkDur);
 
-            // Точка-«результат» біжить по містку синхронно з його появою.
+            // A "result" dot travels along the bridge as it is drawn.
             const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
             const startedAt = performance.now() + T.link;
             const tick = now => {
@@ -370,18 +370,18 @@
             play(el('head'),
                 [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 1, transform: `translateX(${anchorX - startX}px)`, offset: 0.98 }, { opacity: 0, transform: `translateX(${anchorX - startX}px)` }],
                 T.link, T.linkDur + 60);
-            // «Потік» усередині смуги вмикається, коли смуга вже виросла.
+            // The flow inside the bar fades in once the bar has grown.
             play(el('flow'), [{ opacity: 0 }, { opacity: 0.85 }], T.link + T.linkDur - 150, 400, 'ease-out');
         }
 
-        // ③ якір
+        // ③ anchor
         at(T.anchor, () => setStep(stepsList, tense, 2));
         play(el('anchor'), POP, T.anchor, 500);
         play(el('anchor-ping'), [{ opacity: 0 }, { opacity: 1 }], T.anchor + 200, 300, 'ease-out');
         play(el('anchor-label'), FADE_DOWN, T.anchor + 100, 450);
         play(el('note'), [{ opacity: 0 }, { opacity: 1 }], T.note, 500, 'ease-out');
 
-        // Наприкінці всі кроки — «виконані».
+        // At the end every step is marked done.
         at(T.note + 300, () => setStep(stepsList, tense, labels.length));
 
         return stop;

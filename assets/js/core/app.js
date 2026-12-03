@@ -1,8 +1,8 @@
 /**
- * Ядро застосунку: простір імен EP, реєстри тем і модулів, тема оформлення, утиліти.
+ * App core: EP namespace, topic and module registries, color theme, utilities.
  *
- * Свідомо без збирачів і ES-модулів: усе працює як на GitHub Pages,
- * так і при відкритті файлу напряму (file://).
+ * Deliberately no bundler and no ES modules: everything works both on GitHub Pages
+ * and when the file is opened directly (file://).
  */
 window.EP = window.EP || {};
 
@@ -10,35 +10,35 @@ window.EP = window.EP || {};
     'use strict';
 
     // ---------------------------------------------------------------
-    // Реєстри
+    // Registries
     // ---------------------------------------------------------------
     EP.topics = {};
     EP.modules = {};
 
-    /** Викликається з файлу data/topics/<id>.js */
+    /** Called from data/topics/<id>.js */
     EP.registerTopic = function (topic) {
         EP.topics[topic.id] = topic;
     };
 
     /**
-     * Модуль = тип вкладки (timeline, versus, trainer, ...).
-     * Контракт: { tabLabel, mobileLabel?, badge?(data), render(container, data) }
+     * A module is a tab type (timeline, versus, trainer, ...).
+     * Contract: { tabLabel, mobileLabel?, badge?(data), render(container, data) }
      */
     EP.registerModule = function (id, mod) {
         EP.modules[id] = mod;
     };
 
     // ---------------------------------------------------------------
-    // Тема оформлення (світла / темна)
+    // Color theme (light / dark)
     // ---------------------------------------------------------------
-    const THEME_KEY = 'pm_theme'; // ключ збережено з першої версії, щоб не загубити вибір
+    const THEME_KEY = 'pm_theme'; // key kept from the first version so the saved choice is not lost
 
     EP.storage = {
         get(key) {
             try { return localStorage.getItem(key); } catch (e) { return null; }
         },
         set(key, value) {
-            try { localStorage.setItem(key, value); } catch (e) { /* приватний режим тощо */ }
+            try { localStorage.setItem(key, value); } catch (e) { /* private mode, etc. */ }
         }
     };
 
@@ -56,14 +56,14 @@ window.EP = window.EP || {};
         }
     };
 
-    // Застосовуємо тему якомога раніше, щоб не було «спалаху» світлої теми.
+    // Apply the theme as early as possible to avoid a flash of the light theme.
     EP.theme.init();
 
     // ---------------------------------------------------------------
-    // Утиліти
+    // Utilities
     // ---------------------------------------------------------------
     EP.util = {
-        /** Екранування тексту для вставки в HTML-шаблони. */
+        /** Escapes text for HTML templates. */
         escape(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -82,7 +82,7 @@ window.EP = window.EP || {};
             return copy;
         },
 
-        /** Динамічне підключення скрипта (працює і на file://). */
+        /** Loads a script dynamically (works on file:// too). */
         loadScript(src) {
             return new Promise((resolve, reject) => {
                 const s = document.createElement('script');
@@ -93,7 +93,7 @@ window.EP = window.EP || {};
             });
         },
 
-        /** Перезапуск CSS-анімації появи елемента. */
+        /** Restarts the element's pop-in CSS animation. */
         replayPop(el) {
             el.classList.remove('animate-pop');
             void el.offsetWidth;
@@ -102,7 +102,7 @@ window.EP = window.EP || {};
     };
 
     // ---------------------------------------------------------------
-    // Спільна шапка сторінки
+    // Shared page header
     // ---------------------------------------------------------------
     const LOGO_SVG = `
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

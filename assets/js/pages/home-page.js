@@ -1,5 +1,5 @@
 /**
- * Головна сторінка: список тем із data/topics.js.
+ * Home page: list of topics from data/topics.js.
  */
 (function (EP) {
     'use strict';
