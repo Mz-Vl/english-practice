@@ -93,6 +93,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Present & Past Tenses',
         description: 'Simple vs Continuous у теперішньому й минулому: I work / I\'m working, I did / I was doing.',
         tags: ['Grammar', 'Tenses'],
+        status: 'ready',
+        file: 'data/topics/present-past.js'
+    },
+    {
+        id: 'inversion',
+        icon: '🔄',
+        title: 'Inversion',
+        description: 'Інверсія для емоційних і формальних речень: Never have I seen…, Not only… but also…, Had I known….',
+        tags: ['Grammar', 'Advanced'],
         status: 'planned'
     }
 ];
