@@ -18,26 +18,40 @@
     /** The "no preposition" option in the trainer. */
     const NONE = '— (без прийменника)';
 
-    // From a point to a long period: the same logic for time and place.
-    const ROW = 'flex flex-wrap items-center gap-1.5';
-    const CHIP = 'px-2 py-1 rounded-lg text-xs font-semibold';
-    const pyramidHtml = `
-        <div class="mt-3 grid gap-2 text-sm" data-testid="preposition-pyramid">
-            <div class="${ROW}"><span class="w-14 font-bold">Час:</span>
-                <span class="${CHIP} bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"><b>at</b> — точка: at 5 PM, at night</span>
-                <span class="text-slate-400" aria-hidden="true">→</span>
-                <span class="${CHIP} bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"><b>on</b> — день: on Monday, on 5 May</span>
-                <span class="text-slate-400" aria-hidden="true">→</span>
-                <span class="${CHIP} bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200"><b>in</b> — період: in May, in 2025, in the morning</span>
-            </div>
-            <div class="${ROW}"><span class="w-14 font-bold">Місце:</span>
-                <span class="${CHIP} bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"><b>at</b> — точка: at the bus stop</span>
-                <span class="text-slate-400" aria-hidden="true">→</span>
-                <span class="${CHIP} bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"><b>on</b> — поверхня: on the table, on the 3rd floor</span>
-                <span class="text-slate-400" aria-hidden="true">→</span>
-                <span class="${CHIP} bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200"><b>in</b> — всередині: in the room, in Kyiv</span>
-            </div>
-        </div>`;
+
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const TIME_BOXES = {
+        type: 'nested', title: 'Час: від великого до точного',
+        layers: [
+            { label: 'in', note: 'період', example: 'in May, in 2025, in the morning' },
+            { label: 'on', note: 'день, дата', example: 'on Monday, on 5 May' },
+            { label: 'at', note: 'точний момент', example: 'at 5 pm, at night' }
+        ]
+    };
+    const PLACE_BOXES = {
+        type: 'nested', title: 'Місце: від простору до точки',
+        layers: [
+            { label: 'in', note: 'всередині, є межі', example: 'in Kyiv, in the room' },
+            { label: 'on', note: 'поверхня, лінія', example: 'on the table, on the 3rd floor' },
+            { label: 'at', note: 'точка на мапі', example: 'at the bus stop, at the door' }
+        ]
+    };
+    const box = (spec, active, caption) => Object.assign({}, spec, { active }, caption ? { caption } : {});
+    const FOR_SINCE = tl('Тривалість чи точка старту?', [
+        { kind: 'point', at: 20, label: 'since 2021 — коли почалося', tone: 'violet' },
+        { kind: 'span', from: 20, to: 50, label: 'for 3 years — скільки триває', tone: 'emerald' }
+    ]);
+    const BY_UNTIL = tl('Дедлайн чи весь час до?', [
+        { kind: 'span', from: 50, to: 80, label: 'work until 6 — дія триває до кінця', tone: 'sky' },
+        { kind: 'point', at: 68, label: 'finish by 6 — будь-коли, але не пізніше', tone: 'emerald' },
+        { kind: 'point', at: 80, label: '6 pm', tone: 'rose' }
+    ]);
 
     // -------------------------------------------------------------
     // 1. OVERVIEW
@@ -45,6 +59,7 @@
     const ITEMS = [
         {
             id: 'time_at',
+            visual: box(TIME_BOXES, 'at'),
             column: 'time',
             name: 'at + точний час',
             short: 'Точка на годиннику та короткі моменти',
@@ -63,6 +78,7 @@
         },
         {
             id: 'time_on',
+            visual: box(TIME_BOXES, 'on'),
             column: 'time',
             name: 'on + день',
             short: 'Дні тижня, дати, конкретні дні',
@@ -81,6 +97,7 @@
         },
         {
             id: 'time_in',
+            visual: box(TIME_BOXES, 'in'),
             column: 'time',
             name: 'in + період',
             short: 'Місяці, роки, сезони, частини дня',
@@ -99,6 +116,7 @@
         },
         {
             id: 'time_duration',
+            visual: FOR_SINCE,
             column: 'time',
             name: 'for / since / during / by / until',
             short: 'Тривалість, початок і межі',
@@ -117,6 +135,7 @@
         },
         {
             id: 'place_at',
+            visual: box(PLACE_BOXES, 'at'),
             column: 'place',
             name: 'at + точка',
             short: 'Місце як точка на мапі чи подія',
@@ -135,6 +154,7 @@
         },
         {
             id: 'place_in',
+            visual: box(PLACE_BOXES, 'in'),
             column: 'place',
             name: 'in + всередині',
             short: 'Простір з межами: кімната, місто, країна',
@@ -153,6 +173,7 @@
         },
         {
             id: 'place_on',
+            visual: box(PLACE_BOXES, 'on'),
             column: 'place',
             name: 'on + поверхня',
             short: 'Поверх, стіна, сайт, громадський транспорт',
@@ -249,6 +270,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'for_vs_since',
+            visual: FOR_SINCE,
             title: 'for vs since',
             subtitle: 'Скільки триває чи відколи?',
             leftName: 'for',
@@ -265,6 +287,7 @@
         },
         {
             id: 'by_vs_until',
+            visual: BY_UNTIL,
             title: 'by vs until',
             subtitle: 'Дедлайн чи «аж до»?',
             leftName: 'by',
@@ -297,6 +320,7 @@
         },
         {
             id: 'morning_vs_monday_morning',
+            visual: box(TIME_BOXES, 'on', 'Конкретний день перемагає: in the morning, але on Monday morning.'),
             title: 'in the morning vs on Monday morning',
             subtitle: 'Частина дня чи конкретний день?',
             leftName: 'in the morning',
@@ -722,7 +746,8 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Від точки до великого простору: at → on → in',
-                html: 'Для часу й місця логіка однакова: <b>at</b> — точка, <b>on</b> — день або поверхня, <b>in</b> — довший період або простір з межами.' + pyramidHtml + '<p class="mt-3 text-sm text-slate-500 dark:text-slate-400">А прийменники після дієслів і прикметників (<i>depend on, good at</i>) вчимо парами — дослівний переклад тут найчастіше підводить.</p>'
+                visual: [TIME_BOXES, PLACE_BOXES],
+                html: 'Для часу й місця логіка однакова: <b>at</b> — точка, <b>on</b> — день або поверхня, <b>in</b> — довший період або простір з межами.' + '<p class="mt-3 text-sm text-slate-500 dark:text-slate-400">А прийменники після дієслів і прикметників (<i>depend on, good at</i>) вчимо парами — дослівний переклад тут найчастіше підводить.</p>'
             },
             columns: [
                 { id: 'time', label: 'Час', hint: 'at / on / in, for / since, by / until', tone: 'emerald' },

@@ -17,12 +17,43 @@
     const L = text => `<mark class="${MARK_LEFT}">${text}</mark>`;
     const R = text => `<mark class="${MARK_RIGHT}">${text}</mark>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const REALITY = {
+        type: 'scale', title: 'Наскільки це реально', from: 'Завжди правда', to: 'Вже не змінити', gradient: 'reality',
+        stops: [
+            { label: 'Zero', note: 'факт' }, { label: 'First', note: 'реальний шанс' },
+            { label: 'Second', note: 'уява про зараз' }, { label: 'Third', note: 'минуле, якого не було' }
+        ]
+    };
+    const MIXED_PAST_NOW = tl('Минуле впливає на зараз', [
+        { kind: 'point', at: 18, label: 'If I had taken that job…', tone: 'violet' },
+        { kind: 'arrow', from: 20, to: 50, label: '…I would live in Berlin now', tone: 'amber' }
+    ], 'Умова в минулому (had + V3), результат зараз (would + V).');
+    const MIXED_NOW_PAST = tl('Риса характеру вплинула на минуле', [
+        { kind: 'span', from: 0, to: 100, label: 'If I were braver (завжди)…', tone: 'violet' },
+        { kind: 'point', at: 24, label: '…I would have said yes', tone: 'amber' }
+    ]);
+    const IF_WHEN = {
+        type: 'scale', title: 'Чи точно станеться?', from: 'Може, станеться', to: 'Точно станеться', gradient: 'certainty',
+        stops: [{ label: 'if', note: 'якщо' }, { label: 'when', note: 'коли' }]
+    };
+    const UNLESS = tr('unless = if … not', 'if … not', [T('If', 'if'), T('you'), T("don't", 'not', true), T('hurry,'), T("you'll be late.")],
+        'unless', [T('Unless', 'unless', true), T('you'), T('hurry,'), T("you'll be late.")],
+        'Unless вже містить заперечення — другого not не треба.');
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: TYPES OF CONDITIONALS
     // -------------------------------------------------------------
     const TYPES = [
         {
             id: 'zero',
+            visual: at(REALITY, ['Zero']),
             column: 'real',
             name: 'Zero Conditional',
             short: 'Факт, правило, звичка',
@@ -41,6 +72,7 @@
         },
         {
             id: 'first',
+            visual: at(REALITY, ['First']),
             column: 'real',
             name: 'First Conditional',
             short: 'Реальний шанс у майбутньому',
@@ -59,6 +91,7 @@
         },
         {
             id: 'second',
+            visual: at(REALITY, ['Second']),
             column: 'unreal',
             name: 'Second Conditional',
             short: 'Уява про зараз або майбутнє',
@@ -77,6 +110,7 @@
         },
         {
             id: 'third',
+            visual: at(REALITY, ['Third']),
             column: 'unreal',
             name: 'Third Conditional',
             short: 'Інше минуле, яке вже не змінити',
@@ -95,6 +129,7 @@
         },
         {
             id: 'mixed_past_present',
+            visual: MIXED_PAST_NOW,
             column: 'unreal',
             name: 'Mixed: минуле → зараз',
             short: 'Інше рішення тоді — інше життя зараз',
@@ -113,6 +148,7 @@
         },
         {
             id: 'mixed_present_past',
+            visual: MIXED_NOW_PAST,
             column: 'unreal',
             name: 'Mixed: зараз → минуле',
             short: 'Постійна риса пояснює минулу подію',
@@ -137,6 +173,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'zero_vs_first',
+            visual: at(REALITY, ['Zero', 'First']),
             title: 'Zero vs First Conditional',
             subtitle: 'Так буває завжди чи це одна конкретна ситуація попереду?',
             leftName: 'Zero Conditional',
@@ -153,6 +190,7 @@
         },
         {
             id: 'first_vs_second',
+            visual: at(REALITY, ['First', 'Second']),
             title: 'First vs Second Conditional',
             subtitle: 'Реальний шанс чи уява?',
             leftName: 'First Conditional',
@@ -169,6 +207,7 @@
         },
         {
             id: 'second_vs_third',
+            visual: at(REALITY, ['Second', 'Third']),
             title: 'Second vs Third Conditional',
             subtitle: 'Уява про зараз чи жаль про минуле?',
             leftName: 'Second Conditional',
@@ -185,6 +224,7 @@
         },
         {
             id: 'third_vs_mixed',
+            visual: MIXED_PAST_NOW,
             title: 'Third vs Mixed Conditional',
             subtitle: 'Результат у минулому чи зараз?',
             leftName: 'Third Conditional',
@@ -201,6 +241,7 @@
         },
         {
             id: 'if_vs_when',
+            visual: at(IF_WHEN, ['if', 'when']),
             title: 'If vs When',
             subtitle: 'Може статися чи точно станеться?',
             leftName: 'If',
@@ -217,6 +258,7 @@
         },
         {
             id: 'if_not_vs_unless',
+            visual: UNLESS,
             title: 'If … not vs Unless',
             subtitle: 'Два способи сказати «якщо не»',
             leftName: 'If … not',
@@ -540,6 +582,7 @@
             mobileLabel: '🧭 Карта',
             intro: {
                 label: '💡 Два питання — і тип умови зрозумілий',
+                visual: REALITY,
                 html: '<b>1. Це реально чи уявно?</b> Реально може статися → <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold">Zero / First</span>. Уява, мрія, жаль → <span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-800 dark:text-violet-300 font-semibold">Second / Third / Mixed</span>.<br><b>2. Про який час умова і результат?</b> Дивись на стрілку «Умова → Результат» на кожній картці.<br><span class="text-sm text-slate-500 dark:text-slate-400">Кома: <i>If it rains, we\'ll stay</i> — кома є; <i>We\'ll stay if it rains</i> — коми немає.</span>'
             },
             columns: [

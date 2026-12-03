@@ -11,7 +11,9 @@
  *             flow: [{ label, value }]          — e.g. condition time → result time
  *             formula: [{ label, value }]       — e.g. IF-clause / main clause
  *             essence, nuance, markers[], scenarioTag,
- *             exampleEn (HTML), exampleUa, exampleWhy }]
+ *             exampleEn (HTML), exampleUa, exampleWhy,
+ *             visual? }]                         — a memory picture, see assets/js/core/visuals.js
+ *   intro.visual? — a picture (or a list of them) for the whole topic
  */
 (function (EP) {
     'use strict';
@@ -84,6 +86,7 @@
             <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 dark:from-indigo-950/50 dark:via-violet-950/40 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-4 sm:p-5 space-y-1">
                 <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${esc(data.intro.label)}</div>
                 <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${data.intro.html}</div>
+                ${data.intro.visual ? `<div data-ref="intro-visual" data-testid="overview-intro-visual" class="pt-3 grid gap-3 ${Array.isArray(data.intro.visual) && data.intro.visual.length > 1 ? 'lg:grid-cols-2' : ''}">${EP.visuals.render(data.intro.visual)}</div>` : ''}
             </div>
 
             <div class="grid grid-cols-1 ${data.columns.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4" data-testid="overview-columns">
@@ -125,6 +128,8 @@
                         </div>`).join('')}
                 </div>
 
+                ${item.visual ? `<div data-ref="item-visual" data-testid="overview-visual">${EP.visuals.render(item.visual)}</div>` : ''}
+
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div class="lg:col-span-7 space-y-4">
                         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
@@ -161,6 +166,7 @@
 
         render(container, data) {
             container.innerHTML = template(data);
+            EP.visuals.mount(container.querySelector('[data-ref="intro-visual"]'), data.intro.visual);
             const detailEl = container.querySelector('[data-ref="detail"]');
             const toneOf = item => {
                 const col = data.columns.find(c => c.id === item.column);
@@ -177,6 +183,7 @@
                     btn.setAttribute('aria-pressed', String(active));
                 });
                 detailEl.innerHTML = detail(item, toneOf(item));
+                EP.visuals.mount(detailEl.querySelector('[data-ref="item-visual"]'), item.visual);
             }
 
             container.addEventListener('click', e => {

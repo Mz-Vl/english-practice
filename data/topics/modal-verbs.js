@@ -15,20 +15,54 @@
     const L = text => `<mark class="${MARK_LEFT}">${text}</mark>`;
     const R = text => `<mark class="${MARK_RIGHT}">${text}</mark>`;
 
-    // Certainty scale shown in the overview intro.
-    const SCALE = [
-        { word: "can't", pct: '≈0%', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200' },
-        { word: 'might / could', pct: '≈30%', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200' },
-        { word: 'may', pct: '≈50%', cls: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/60 dark:text-yellow-200' },
-        { word: 'should', pct: '≈70%', cls: 'bg-lime-100 text-lime-800 dark:bg-lime-900/60 dark:text-lime-200' },
-        { word: 'must', pct: '≈95%', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200' }
-    ];
-    const scaleHtml = `
-        <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold" data-testid="certainty-scale">
-            <span class="text-slate-500 dark:text-slate-400 mr-1">Точно ні</span>
-            ${SCALE.map((s, i) => `<span class="px-2 py-1 rounded-lg ${s.cls}"><span class="font-mono">${s.word}</span> <span class="opacity-70">${s.pct}</span></span>${i < SCALE.length - 1 ? '<span class="text-slate-400" aria-hidden="true">→</span>' : ''}`).join('')}
-            <span class="text-slate-500 dark:text-slate-400 ml-1">Майже напевно</span>
-        </div>`;
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const CERTAINTY = {
+        type: 'scale', title: 'Шкала впевненості', from: 'Точно ні', to: 'Майже напевно', gradient: 'certainty',
+        stops: [
+            { label: "can't", note: '≈0%' }, { label: 'might / could', note: '≈30%' }, { label: 'may', note: '≈50%' },
+            { label: 'should', note: '≈70%' }, { label: 'must', note: '≈95%' }
+        ]
+    };
+    const CERTAINTY_PAST = {
+        type: 'scale', title: 'Впевненість про минуле: модальне + have + V3', from: 'Точно ні', to: 'Майже напевно', gradient: 'certainty',
+        stops: [
+            { label: "can't have", note: '≈0%' }, { label: 'might have', note: '≈30%' },
+            { label: 'may have', note: '≈50%' }, { label: 'must have', note: '≈95%' }
+        ]
+    };
+    const OBLIGATION = {
+        type: 'scale', title: 'Шкала обов\'язку', from: 'Не можна', to: 'Обов\'язково', gradient: 'strength',
+        stops: [
+            { label: "mustn't", note: 'заборонено' }, { label: "don't have to", note: 'на твій вибір' }, { label: 'should', note: 'раджу' },
+            { label: 'have to', note: 'так вимагають' }, { label: 'must', note: 'я вимагаю' }
+        ]
+    };
+    const POLITENESS = {
+        type: 'scale', title: 'Шкала ввічливості', from: 'По-дружньому', to: 'Дуже ввічливо', gradient: 'politeness',
+        stops: [
+            { label: 'Can you…?', note: 'друзям' }, { label: 'Could you…?', note: 'колегам' },
+            { label: 'Would you…?', note: 'клієнтам' }, { label: 'Would you mind…?', note: 'максимум' }
+        ]
+    };
+    const ABILITY_TIME = {
+        type: 'timeline', title: 'Вміння в часі',
+        marks: [
+            { kind: 'span', from: 4, to: 42, label: 'could swim — уміння загалом', tone: 'sky' },
+            { kind: 'point', at: 30, label: 'was able to fix it — вдалося один раз', tone: 'emerald' },
+            { kind: 'arrow', from: 52, to: 92, label: 'will be able to (не will can)', tone: 'violet' }
+        ],
+        caption: 'Загальне вміння в минулому — could. Один конкретний успіх — was able to / managed to.'
+    };
+    const SHOULD_HAVE_TIME = {
+        type: 'timeline', title: 'Погляд назад на пропущений момент',
+        marks: [
+            { kind: 'point', at: 18, label: 'тоді: не зробив backup ✗', tone: 'rose' },
+            { kind: 'arrow', from: 20, to: 50, label: 'зараз: шкодую', tone: 'amber' }
+        ],
+        caption: 'should have + V3 — момент уже минув, лишилися жаль чи критика.'
+    };
+    /** A scale with the given words highlighted. */
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
 
     // -------------------------------------------------------------
     // 1. OVERVIEW: MODALS BY MEANING
@@ -37,6 +71,7 @@
         {
             id: 'must_deduction',
             column: 'now',
+            visual: at(CERTAINTY, ['must'], 'Є докази — ти майже впевнений.'),
             name: 'must (висновок)',
             short: 'Майже напевно так',
             flow: [{ label: 'Впевненість', value: '≈95%' }, { label: 'Про що', value: 'зараз' }],
@@ -55,6 +90,7 @@
         {
             id: 'might_may_could',
             column: 'now',
+            visual: at(CERTAINTY, ['might / could', 'may'], 'Середина шкали: може так, а може ні.'),
             name: 'may / might / could',
             short: 'Можливо, 50 на 50',
             flow: [{ label: 'Впевненість', value: '≈30–50%' }, { label: 'Про що', value: 'зараз / майбутнє' }],
@@ -73,6 +109,7 @@
         {
             id: 'cant_deduction',
             column: 'now',
+            visual: at(CERTAINTY, ["can't"], 'Протилежність must у висновках — can\'t, а не mustn\'t.'),
             name: "can't (висновок)",
             short: 'Точно ні, неможливо',
             flow: [{ label: 'Впевненість', value: '≈0%' }, { label: 'Про що', value: 'зараз' }],
@@ -91,6 +128,7 @@
         {
             id: 'should_expectation',
             column: 'now',
+            visual: at(CERTAINTY, ['should'], 'Очікуєш, що так буде, бо все йде за планом.'),
             name: 'should (очікування)',
             short: 'Так має бути за планом',
             flow: [{ label: 'Впевненість', value: '≈70%' }, { label: 'Про що', value: 'майбутнє / зараз' }],
@@ -109,6 +147,7 @@
         {
             id: 'must_have',
             column: 'past',
+            visual: at(CERTAINTY_PAST, ['must have']),
             name: 'must have + V3',
             short: 'Напевно так було',
             flow: [{ label: 'Впевненість', value: '≈95%' }, { label: 'Про що', value: 'минуле' }],
@@ -127,6 +166,7 @@
         {
             id: 'might_have',
             column: 'past',
+            visual: at(CERTAINTY_PAST, ['might have', 'may have']),
             name: 'might / could have + V3',
             short: 'Можливо, так було (або могло бути)',
             flow: [{ label: 'Впевненість', value: '≈30–50%' }, { label: 'Про що', value: 'минуле' }],
@@ -145,6 +185,7 @@
         {
             id: 'cant_have',
             column: 'past',
+            visual: at(CERTAINTY_PAST, ["can't have"]),
             name: "can't / couldn't have + V3",
             short: 'Точно не було',
             flow: [{ label: 'Впевненість', value: '≈0%' }, { label: 'Про що', value: 'минуле' }],
@@ -163,6 +204,7 @@
         {
             id: 'should_have',
             column: 'past',
+            visual: SHOULD_HAVE_TIME,
             name: 'should have + V3',
             short: 'Варто було, але не зробили',
             flow: [{ label: 'Що було', value: 'не зробили' }, { label: 'Тон', value: 'жаль / критика' }],
@@ -181,6 +223,7 @@
         {
             id: 'must_have_to',
             column: 'obligation',
+            visual: at(OBLIGATION, ['have to', 'must'], 'must — вимагаєш ти (або письмове правило), have to — вимагають обставини.'),
             name: 'must / have to',
             short: 'Треба, обов\'язково',
             flow: [{ label: 'must', value: 'я так вважаю / правило' }, { label: 'have to', value: 'так склалося' }],
@@ -199,6 +242,7 @@
         {
             id: 'mustnt_dont_have_to',
             column: 'obligation',
+            visual: at(OBLIGATION, ["mustn't", "don't have to"], 'Сусіди на шкалі, але протилежні за змістом: mustn\'t — заборона, don\'t have to — свобода вибору.'),
             name: "mustn't vs don't have to",
             short: 'Заборонено ≠ не обов\'язково',
             flow: [{ label: "mustn't", value: 'не можна!' }, { label: "don't have to", value: 'можна не робити' }],
@@ -217,6 +261,7 @@
         {
             id: 'should_advice',
             column: 'obligation',
+            visual: at(OBLIGATION, ['should']),
             name: 'should / ought to / had better',
             short: 'Порада і попередження',
             flow: [{ label: 'should', value: 'порада' }, { label: 'had better', value: 'інакше буде погано' }],
@@ -235,6 +280,7 @@
         {
             id: 'ability',
             column: 'ability',
+            visual: ABILITY_TIME,
             name: 'can / could / be able to',
             short: 'Вміння і можливість',
             flow: [{ label: 'Зараз', value: 'can' }, { label: 'Минуле / майбутнє', value: 'could / will be able to' }],
@@ -253,6 +299,7 @@
         {
             id: 'requests',
             column: 'ability',
+            visual: at(POLITENESS, ['Could you…?', 'Would you…?'], 'Could you…? — безпечний вибір майже для всіх ситуацій.'),
             name: 'Could you…? / May I…?',
             short: 'Ввічливі прохання й дозвіл',
             flow: [{ label: 'Прохання', value: 'Could / Would you…?' }, { label: 'Дозвіл', value: 'Can / May I…?' }],
@@ -276,6 +323,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'mustnt_vs_dont_have_to',
+            visual: at(OBLIGATION, ["mustn't", "don't have to"]),
             title: "mustn't vs don't have to",
             subtitle: 'Заборонено чи просто не обов\'язково?',
             leftName: "mustn't",
@@ -292,6 +340,7 @@
         },
         {
             id: 'must_vs_have_to',
+            visual: at(OBLIGATION, ['have to', 'must']),
             title: 'must vs have to',
             subtitle: 'Мій обов\'язок чи обставини?',
             leftName: 'must',
@@ -308,6 +357,7 @@
         },
         {
             id: 'must_vs_cant',
+            visual: at(CERTAINTY, ['can\'t', 'must'], 'Протилежні кінці однієї шкали.'),
             title: "must vs can't (висновки)",
             subtitle: 'Напевно так чи точно ні?',
             leftName: 'must',
@@ -324,6 +374,7 @@
         },
         {
             id: 'might_vs_must',
+            visual: at(CERTAINTY, ['might / could', 'must']),
             title: 'might vs must',
             subtitle: 'Наскільки ти впевнений?',
             leftName: 'might',
@@ -340,6 +391,7 @@
         },
         {
             id: 'could_vs_was_able_to',
+            visual: ABILITY_TIME,
             title: 'could vs was able to',
             subtitle: 'Загальне вміння чи конкретний успіх?',
             leftName: 'could',
@@ -356,6 +408,7 @@
         },
         {
             id: 'should_have_vs_must_have',
+            visual: [at(CERTAINTY_PAST, ['must have']), SHOULD_HAVE_TIME],
             title: 'should have vs must have',
             subtitle: 'Жаль про минуле чи висновок про нього?',
             leftName: 'should have + V3',
@@ -860,7 +913,8 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Модальне дієслово — це твоє ставлення до дії',
-                html: 'Те саме речення звучить зовсім по-різному: <i>He <b>must</b> be at home</i> (я майже впевнений) ↔ <i>He <b>might</b> be at home</i> (може, так, а може, ні).<br>Про <b>минуле</b> — модальне + <b>have + V3</b>: <i>must have gone, should have told</i>. Після модального — завжди дієслово <b>без to</b>.' + scaleHtml
+                html: 'Те саме речення звучить зовсім по-різному: <i>He <b>must</b> be at home</i> (я майже впевнений) ↔ <i>He <b>might</b> be at home</i> (може, так, а може, ні).<br>Про <b>минуле</b> — модальне + <b>have + V3</b>: <i>must have gone, should have told</i>. Після модального — завжди дієслово <b>без to</b>.',
+                visual: [CERTAINTY, OBLIGATION]
             },
             columns: [
                 { id: 'now', label: 'Наскільки впевнений', hint: 'Припущення про зараз і майбутнє', tone: 'emerald' },

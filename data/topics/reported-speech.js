@@ -25,12 +25,30 @@
             <div class="${ROW}"><span class="${PILL} bg-slate-100 dark:bg-slate-800">will / can / may</span>→<span class="${PILL} bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">would / could / might</span></div>
         </div>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const rs = (title, from, to, caption) => tr(title, 'Пряма мова', from, 'Переказ', to, caption);
+    const BACKSHIFT = rs('Крок назад у часі', [T('"I'), T('am', 'v', true), T('tired."', 't')],
+        [T('She said', 'said', true), T('she', '"I'), T('was', 'v', true), T('tired.', 't')],
+        'Слова сказані в минулому — і час робить крок назад: am → was.');
+    const WH_ORDER = rs('Питання стає звичайним реченням', [T('"Where', 'where'), T('do', 'do', true), T('you', 'you'), T('live?"', 'live')],
+        [T('He asked', 'asked'), T('where', 'where'), T('I', 'you'), T('lived.', 'live', true)],
+        'Допоміжне do зникає, порядок слів — як у звичайному реченні.');
+    const POLITE_Q = tr('Ввічливе питання: дієслово йде в кінець', 'Пряме питання', [T('Where', 'where'), T('is', 'is', true), T('the station?', 'st')],
+        'Ввічливо', [T('Could you tell me', 'c'), T('where', 'where'), T('the station', 'st'), T('is?', 'is', true)]);
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: grouped by what is being reported
     // -------------------------------------------------------------
     const ITEMS = [
         {
             id: 'present_to_past', column: 'backshift',
+            visual: rs('Present → Past', [T('"I'), T('work', 'v', true), T('from home."', 'h')], [T('He said', 's'), T('he', '"I'), T('worked', 'v', true), T('from home.', 'h')]),
             name: 'Present → Past', short: 'am / is / do → was / did',
             flow: [{ label: 'Пряма', value: '"I\'m tired."' }, { label: 'Непряма', value: 'She said she was tired.' }],
             formula: [
@@ -47,6 +65,7 @@
         },
         {
             id: 'past_to_past_perfect', column: 'backshift',
+            visual: rs('Past → Past Perfect', [T('"I'), T('finished', 'v', true), T('it."', 'o')], [T('She said', 's'), T('she', '"I'), T('had finished', 'v', true), T('it.', 'o')]),
             name: 'Past / Present Perfect → Past Perfect', short: 'did / have done → had done',
             flow: [{ label: 'Пряма', value: '"I found it." / "I\'ve found it."' }, { label: 'Непряма', value: 'had found' }],
             formula: [
@@ -63,6 +82,7 @@
         },
         {
             id: 'modals_shift', column: 'backshift',
+            visual: rs('will → would', [T('"I'), T('will', 'v', true), T('help."', 'h')], [T('He said', 's'), T('he', '"I'), T('would', 'v', true), T('help.', 'h')]),
             name: 'will / can / may → would / could / might', short: 'Модальні',
             flow: [{ label: 'will', value: '→ would' }, { label: 'can / may', value: '→ could / might' }],
             formula: [
@@ -95,6 +115,7 @@
         },
         {
             id: 'yes_no_questions', column: 'questions',
+            visual: rs('Так / ні питання → if', [T('"Are', 'v'), T('you', 'you'), T('ready?"', 'r')], [T('She asked', 's'), T('if', 'if', true), T('I', 'you'), T('was', 'v', true), T('ready.', 'r')]),
             name: 'Так / ні питання → if / whether', short: 'asked if…',
             flow: [{ label: 'Пряма', value: '"Do you like it?"' }, { label: 'Непряма', value: 'asked if I liked it' }],
             formula: [
@@ -111,6 +132,7 @@
         },
         {
             id: 'wh_questions', column: 'questions',
+            visual: WH_ORDER,
             name: 'Wh-питання → звичайний порядок', short: 'asked where I lived',
             flow: [{ label: 'Пряма', value: '"Where do you live?"' }, { label: 'Непряма', value: 'asked where I lived' }],
             formula: [
@@ -127,6 +149,7 @@
         },
         {
             id: 'indirect_questions', column: 'questions',
+            visual: POLITE_Q,
             name: 'Ввічливі непрямі питання', short: 'Could you tell me where…?',
             flow: [{ label: 'Пряме', value: 'Where is the room?' }, { label: 'Ввічливо', value: 'Could you tell me where the room is?' }],
             formula: [
@@ -143,6 +166,7 @@
         },
         {
             id: 'tell_to', column: 'commands',
+            visual: rs('Прохання → told me to', [T('"Please'), T('wait."', 'w')], [T('She told me', 'tm', true), T('to wait.', 'w', true)]),
             name: 'Накази й прохання → to + V', short: 'told / asked me to…',
             flow: [{ label: 'Наказ', value: 'told sb to do' }, { label: 'Прохання', value: 'asked sb to do' }],
             formula: [
@@ -207,6 +231,7 @@
         },
         {
             id: 'time_words', column: 'changes',
+            visual: rs('Слова часу теж зсуваються', [T('"I\'ll', 'i'), T('call you', 'c'), T('tomorrow."', 't', true)], [T('He said he would', 'i'), T('call me', 'c'), T('the next day.', 't', true)]),
             name: 'Слова часу', short: 'tomorrow → the next day',
             flow: [{ label: 'Коли', value: 'переказуєш пізніше' }, { label: 'Логіка', value: '«той» день, а не «цей»' }],
             formula: [
@@ -275,6 +300,7 @@
         },
         {
             id: 'direct_vs_reported',
+            visual: BACKSHIFT,
             title: 'Пряма vs непряма мова',
             subtitle: 'Що змінюється при переказі',
             leftName: 'Пряма', leftTag: 'Слова як є',
@@ -303,6 +329,7 @@
         },
         {
             id: 'question_order',
+            visual: POLITE_Q,
             title: 'Where do you live? vs where I lived',
             subtitle: 'Порядок слів у переказі питання',
             leftName: 'Пряме питання', leftTag: 'Інверсія + do',
@@ -673,6 +700,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Переказ = крок назад у часі + погляд того, хто переказує',
+                visual: BACKSHIFT,
                 html: 'Коли переказуєш чужі слова через <i>said / told / asked</i> у минулому, час зсувається на крок назад, займенники змінюються (<i>I → she</i>), а слова часу — на «ті» (<i>tomorrow → the next day</i>). Питання стають стверджувальними за порядком слів, а прохання — інфінітивом (<i>asked me to…</i>).' + shiftHtml
             },
             columns: [

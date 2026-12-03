@@ -15,12 +15,28 @@
     const L = text => `<mark class="${MARK_LEFT}">${text}</mark>`;
     const R = text => `<mark class="${MARK_RIGHT}">${text}</mark>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const ACTIVE_PASSIVE = tr('Об\'єкт виходить на перше місце', 'Active', [T('The team', 'team'), T('tested', 'v'), T('the app', 'app')],
+        'Passive', [T('The app', 'app', true), T('was tested', 'v', true), T('by the team', 'team')],
+        'Головне — що сталося з app. Хто зробив — уже не важливо, тому by … часто зникає.');
+    const toPassive = (title, from, to) => tr(title, 'Active', from, 'Passive', to);
+    const CAUSATIVE = tr('Зробив не я, а для мене', 'Хтось зробив', [T('The barber', 'b'), T('cut', 'cut'), T('my hair', 'hair')],
+        'have sth done', [T('I', 'i', true), T('had', 'had', true), T('my hair', 'hair'), T('cut', 'cut')],
+        'have + що + V3: послугу зробив хтось інший.');
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: PASSIVE FORMS AND CONSTRUCTIONS
     // -------------------------------------------------------------
     const FORMS = [
         {
             id: 'present_simple',
+            visual: toPassive('am / is / are + V3', [T('They', 'who'), T('check', 'v'), T('every PR', 'obj')], [T('Every PR', 'obj', true), T('is checked', 'v', true)]),
             column: 'simple',
             name: 'Present Simple Passive',
             short: 'Процеси, правила, загальні факти',
@@ -39,6 +55,7 @@
         },
         {
             id: 'past_simple',
+            visual: toPassive('was / were + V3', [T('Someone', 'who'), T('stole', 'v'), T('my bike', 'obj')], [T('My bike', 'obj', true), T('was stolen', 'v', true)]),
             column: 'simple',
             name: 'Past Simple Passive',
             short: 'Подія в минулому, виконавець неважливий',
@@ -57,6 +74,7 @@
         },
         {
             id: 'future',
+            visual: toPassive('will be + V3', [T('We', 'who'), T('will release', 'v'), T('the update', 'obj'), T('tomorrow')], [T('The update', 'obj', true), T('will be released', 'v', true), T('tomorrow')]),
             column: 'simple',
             name: 'Future Passive',
             short: 'Що буде зроблено',
@@ -75,6 +93,7 @@
         },
         {
             id: 'present_perfect',
+            visual: toPassive('has / have been + V3', [T('Somebody', 'who'), T('has fixed', 'v'), T('the bug', 'obj')], [T('The bug', 'obj', true), T('has been fixed', 'v', true)]),
             column: 'result',
             name: 'Present Perfect Passive',
             short: 'Вже зроблено — важливий результат',
@@ -93,6 +112,7 @@
         },
         {
             id: 'continuous',
+            visual: toPassive('is being / was being + V3', [T('They', 'who'), T('are repairing', 'v'), T('the road', 'obj')], [T('The road', 'obj', true), T('is being repaired', 'v', true)]),
             column: 'result',
             name: 'Continuous Passive',
             short: 'Саме зараз (або тоді) щось робиться',
@@ -129,6 +149,7 @@
         },
         {
             id: 'modal',
+            visual: toPassive('modal + be + V3', [T('You', 'who'), T('must sign', 'v'), T('the form', 'obj')], [T('The form', 'obj', true), T('must be signed', 'v', true)]),
             column: 'special',
             name: 'Modal Passive',
             short: 'Можна / треба / варто зробити',
@@ -147,6 +168,7 @@
         },
         {
             id: 'causative',
+            visual: CAUSATIVE,
             column: 'special',
             name: 'Have / Get something done',
             short: 'Хтось робить це для тебе',
@@ -165,6 +187,7 @@
         },
         {
             id: 'reporting',
+            visual: tr('It is said… → He is said to…', 'People say', [T('People say', 'say'), T('that'), T('he', 'he'), T('is', 'is'), T('rich')], 'Passive', [T('He', 'he', true), T('is said', 'say', true), T('to be', 'is', true), T('rich')]),
             column: 'special',
             name: 'It is said that… / He is said to…',
             short: 'Кажуть, вважається, очікується',
@@ -189,6 +212,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'active_vs_passive',
+            visual: ACTIVE_PASSIVE,
             title: 'Active vs Passive',
             subtitle: 'Що важливіше: хто зробив чи що сталося?',
             leftName: 'Active',
@@ -237,6 +261,7 @@
         },
         {
             id: 'passive_vs_causative',
+            visual: CAUSATIVE,
             title: 'Passive vs Have something done',
             subtitle: 'Щось зроблено — чи ти замовив, щоб це зробили?',
             leftName: 'Passive',
@@ -795,6 +820,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Одна формула на всі часи',
+                visual: ACTIVE_PASSIVE,
                 html: '<b>be + V3</b>. Час показує тільки <b>be</b> (is / was / has been / will be / is being…), а третя форма дієслова не змінюється.<br>Пасив звучить природно, коли виконавець <b>невідомий, очевидний або неважливий</b>: <i>My bike was stolen</i>, а не <i>Someone stole my bike</i>.<br><span class="text-sm text-slate-500 dark:text-slate-400"><i>by + виконавець</i> додаємо, лише коли це нова чи важлива інформація: <i>"1984" was written by Orwell</i>.</span>'
             },
             columns: [

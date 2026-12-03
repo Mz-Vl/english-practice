@@ -27,8 +27,12 @@ export class TopicPage {
     readonly overviewEssence: Locator;
     readonly overviewFormula: Locator;
 
+    readonly introVisual: Locator;
+    readonly overviewVisual: Locator;
+
     // Versus
     readonly versusTitle: Locator;
+    readonly versusVisual: Locator;
 
     // Trainer
     readonly quizCard: Locator;
@@ -122,6 +126,10 @@ export class TopicPage {
         this.writeRetry = page.getByTestId('write-retry');
         this.writeRestart = page.getByTestId('write-restart');
 
+        this.introVisual = page.getByTestId('overview-intro-visual');
+        this.overviewVisual = page.getByTestId('overview-visual');
+        this.versusVisual = page.getByTestId('versus-visual');
+
         this.error = page.getByTestId('topic-error');
     }
 
@@ -154,6 +162,18 @@ export class TopicPage {
     /** Animation step states, e.g. ['done', 'active', 'pending']. */
     async stepStates(): Promise<string[]> {
         return this.timelineSteps.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.state ?? ''));
+    }
+
+    // ---------------------------------------------------------------- memory visuals
+
+    /** Words of a transform visual as they are shown now. */
+    async transformWords(figure: Locator): Promise<string[]> {
+        return figure.getByTestId('visual-transform-row').locator('span').allTextContents();
+    }
+
+    /** Where the scale marker stands now, in % of the track. */
+    async markerLeft(figure: Locator): Promise<number> {
+        return figure.locator('[data-ref="marker"]').evaluate(el => parseFloat((el as HTMLElement).style.left));
     }
 
     // ---------------------------------------------------------------- overview

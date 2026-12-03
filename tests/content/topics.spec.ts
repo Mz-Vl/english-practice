@@ -6,10 +6,12 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { ROOT, registry, groups, topics } from '../helpers/data';
+import { ROOT, registry, groups, topics, visualsOf } from '../helpers/data';
+import { loadVisuals } from '../helpers/visuals';
 
 const KNOWN_MODULES = fs.readdirSync(path.join(ROOT, 'assets/js/modules')).map(f => path.basename(f, '.js'));
 const topicHtml = fs.readFileSync(path.join(ROOT, 'topic.html'), 'utf8');
+const visuals = loadVisuals();
 
 function duplicates<T>(values: T[]): T[] {
     return [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
@@ -175,6 +177,59 @@ for (const topic of Object.values(topics)) {
                     for (const a of t.answers) {
                         expect(a.trim(), `${where}: answer is trimmed`).toBe(a);
                         expect(a, `${where}: answer has no blank`).not.toContain('___');
+                    }
+                }
+            });
+        }
+
+        const pictures = visualsOf(topic);
+        if (pictures.length) {
+            test('visuals: every memory picture is well-formed', () => {
+                const inRange = (n: unknown) => typeof n === 'number' && n >= 0 && n <= 100;
+                for (const { where, spec } of pictures) {
+                    expect(visuals.TYPES, `${where}.type`).toContain(spec.type);
+                    expect(spec.title, `${where}.title`).toBeTruthy();
+
+                    if (spec.type === 'scale') {
+                        const labels = spec.stops.map((s: any) => s.label);
+                        expect(labels.length, `${where}: 2–6 stops`).toBeGreaterThanOrEqual(2);
+                        expect(labels.length, `${where}: 2–6 stops`).toBeLessThanOrEqual(6);
+                        expect(duplicates(labels), `${where}: unique stop labels`).toEqual([]);
+                        expect(spec.from && spec.to, `${where}: both ends are named`).toBeTruthy();
+                        if (spec.gradient) expect(visuals.GRADIENTS, `${where}.gradient`).toContain(spec.gradient);
+                        for (const a of spec.active || []) expect(labels, `${where}: active "${a}" is a stop`).toContain(a);
+                    }
+
+                    if (spec.type === 'timeline') {
+                        expect(spec.marks.length, `${where}: has marks`).toBeGreaterThan(0);
+                        for (const m of spec.marks) {
+                            const at = `${where} mark "${m.label}"`;
+                            expect(m.label, `${at}: label`).toBeTruthy();
+                            expect(visuals.MARK_KINDS, `${at}: kind`).toContain(m.kind);
+                            if (m.kind === 'point') {
+                                expect(inRange(m.at), `${at}: at is 0–100`).toBe(true);
+                            } else {
+                                expect(inRange(m.from) && inRange(m.to), `${at}: from / to are 0–100`).toBe(true);
+                                expect(m.from, `${at}: from is before to`).toBeLessThan(m.to);
+                            }
+                        }
+                    }
+
+                    if (spec.type === 'transform') {
+                        const text = (list: any[]) => list.map(t => (typeof t === 'string' ? t : t.t)).join(' ');
+                        expect(spec.fromLabel && spec.toLabel, `${where}: both labels`).toBeTruthy();
+                        expect(spec.from.length && spec.to.length, `${where}: both sentences`).toBeTruthy();
+                        // A key names one word: a repeated key would make two words fly to one place.
+                        expect(duplicates(spec.from.map(visuals.tokenKey)), `${where}: unique keys in "from"`).toEqual([]);
+                        expect(duplicates(spec.to.map(visuals.tokenKey)), `${where}: unique keys in "to"`).toEqual([]);
+                        expect(text(spec.from), `${where}: the sentence changes`).not.toBe(text(spec.to));
+                    }
+
+                    if (spec.type === 'nested') {
+                        const labels = spec.layers.map((l: any) => l.label);
+                        expect(labels.length, `${where}: at least 2 layers`).toBeGreaterThanOrEqual(2);
+                        for (const l of spec.layers) expect(l.note, `${where} layer ${l.label}: note`).toBeTruthy();
+                        if (spec.active) expect(labels, `${where}: active layer exists`).toContain(spec.active);
                     }
                 }
             });

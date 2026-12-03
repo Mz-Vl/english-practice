@@ -25,12 +25,29 @@
         </div>
         <p class="mt-3 text-sm"><b>Займенник — всередину:</b> <i>set up the laptop</i> = <i>set the laptop up</i>, але тільки <i>set <b>it</b> up</i> (не <s>set up it</s>).</p>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const SPLIT = tr('Займенник стає всередину', 'Іменник', [T('set', 'set'), T('up', 'up'), T('the environment', 'obj')],
+        'Займенник', [T('set', 'set'), T('it', 'obj', true), T('up', 'up')],
+        'set up the server = set the server up, але тільки set it up (не set up it).');
+    const PUT_CALL = tl('Перенести чи скасувати?', [
+        { kind: 'point', at: 60, label: 'зустріч була запланована тут', tone: 'sky' },
+        { kind: 'arrow', from: 60, to: 88, label: 'put off — перенесли пізніше', tone: 'amber' },
+        { kind: 'point', at: 60, label: 'call off — скасували ✗', tone: 'rose' }
+    ]);
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: grouped by the meaning of the particle
     // -------------------------------------------------------------
     const ITEMS = [
         {
             id: 'set_up', column: 'up',
+            visual: SPLIT,
             name: 'set up', short: 'Налаштувати, організувати',
             flow: [{ label: 'Що', value: 'середовище, зустріч, акаунт' }, { label: 'Займенник', value: 'set it up' }],
             formula: [
@@ -159,6 +176,7 @@
         },
         {
             id: 'put_off', column: 'off_on',
+            visual: PUT_CALL,
             name: 'put off', short: 'Відкласти',
             flow: [{ label: 'Що', value: 'зустріч, рішення, справу' }, { label: 'Далі', value: 'V-ing' }],
             formula: [
@@ -175,6 +193,7 @@
         },
         {
             id: 'call_off', column: 'off_on',
+            visual: PUT_CALL,
             name: 'call off', short: 'Скасувати',
             flow: [{ label: 'Що', value: 'зустріч, подію, страйк' }, { label: '≈', value: 'cancel' }],
             formula: [
@@ -307,6 +326,7 @@
         },
         {
             id: 'put_off_vs_call_off',
+            visual: PUT_CALL,
             title: 'put off vs call off',
             subtitle: 'Перенести чи скасувати?',
             leftName: 'put off', leftTag: 'Буде пізніше',
@@ -363,6 +383,7 @@
         },
         {
             id: 'separable',
+            visual: SPLIT,
             title: 'set it up vs look into it',
             subtitle: 'Куди ставити займенник?',
             leftName: 'Розділювані', leftTag: 'Займенник — всередину',

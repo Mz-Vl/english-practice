@@ -26,6 +26,31 @@
         </div>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Для решти дієслів форму просто запам'ятовують: enjoy <b>doing</b>, decide <b>to do</b>.</p>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const DIRECTION = tl('to дивиться вперед, -ing — на саму дію', [
+        { kind: 'arrow', from: 50, to: 92, label: 'want / plan / decide TO do — ще попереду', tone: 'violet' },
+        { kind: 'span', from: 30, to: 62, label: 'enjoy / finish / avoid DOING — сама дія', tone: 'emerald' },
+        { kind: 'point', at: 18, label: 'remember DOING — спогад', tone: 'sky' }
+    ], 'Не правило для всіх дієслів, але гарна підказка, коли сумніваєшся.');
+    const STOP_TL = tl('Кинув чи зупинився, щоб…', [
+        { kind: 'span', from: 4, to: 42, label: 'drinking coffee → stop drinking: більше не п\'ю', tone: 'rose' },
+        { kind: 'arrow', from: 52, to: 82, label: 'stop to drink: перерва заради нової дії', tone: 'emerald' }
+    ]);
+    const REMEMBER_TL = tl('Спогад чи завдання?', [
+        { kind: 'point', at: 20, label: 'remember merging — це вже було', tone: 'sky' },
+        { kind: 'arrow', from: 50, to: 80, label: 'remember to merge — ще треба зробити', tone: 'violet' }
+    ], '-ing дивиться назад, to — вперед. Так само forget.');
+    const USED_TO_TL = tl('Колись чи вже звик?', [
+        { kind: 'dots', from: 4, to: 38, label: 'I used to test manually — колись, уже ні', tone: 'amber' },
+        { kind: 'span', from: 40, to: 100, label: "I'm used to working remotely — звичне зараз", tone: 'emerald' }
+    ]);
+
     // -------------------------------------------------------------
     // 1. OVERVIEW
     // -------------------------------------------------------------
@@ -33,6 +58,7 @@
         // ---------- -ing ----------
         {
             id: 'verbs_ing', column: 'ing',
+            visual: tl('Сама дія', [{ kind: 'span', from: 30, to: 62, label: 'enjoy / finish / avoid testing', tone: 'emerald' }]),
             name: 'Дієслова, після яких -ing', short: 'enjoy doing',
             flow: [{ label: 'Дієслова', value: 'enjoy, finish, avoid, mind' }, { label: 'Форма', value: 'V + -ing' }],
             formula: [
@@ -99,6 +125,7 @@
         // ---------- to + V ----------
         {
             id: 'verbs_to', column: 'to',
+            visual: tl('Дія попереду', [{ kind: 'arrow', from: 50, to: 90, label: 'decide / plan / hope to migrate', tone: 'violet' }]),
             name: 'Дієслова, після яких to', short: 'decide to do',
             flow: [{ label: 'Дієслова', value: 'decide, plan, want, hope' }, { label: 'Форма', value: 'to + V' }],
             formula: [
@@ -165,6 +192,7 @@
         // ---------- meaning changes ----------
         {
             id: 'stop_change', column: 'meaning',
+            visual: STOP_TL,
             name: 'stop doing / stop to do', short: 'stop smoking vs stop to smoke',
             flow: [{ label: 'stop doing', value: 'кинути' }, { label: 'stop to do', value: 'зупинитися, щоб' }],
             formula: [
@@ -181,6 +209,7 @@
         },
         {
             id: 'remember_forget', column: 'meaning',
+            visual: REMEMBER_TL,
             name: 'remember / forget', short: 'remember doing vs remember to do',
             flow: [{ label: '+ -ing', value: 'спогад про минуле' }, { label: '+ to', value: 'не забути зробити' }],
             formula: [
@@ -285,6 +314,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'stop_doing_vs_to_do',
+            visual: STOP_TL,
             title: 'stop doing vs stop to do',
             subtitle: 'Кинути чи зупинитися, щоб…',
             leftName: 'stop doing', leftTag: 'Більше не роблю',
@@ -299,6 +329,7 @@
         },
         {
             id: 'remember_doing_vs_to_do',
+            visual: REMEMBER_TL,
             title: 'remember doing vs remember to do',
             subtitle: 'Спогад чи нагадування?',
             leftName: 'remember doing', leftTag: 'Спогад',
@@ -327,6 +358,7 @@
         },
         {
             id: 'used_to_vs_be_used_to',
+            visual: USED_TO_TL,
             title: 'used to do vs be used to doing',
             subtitle: 'Колись робив чи звик?',
             leftName: 'used to do', leftTag: 'Колись, але вже ні',
@@ -704,6 +736,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Українською — «робити», англійською — три варіанти',
+                visual: DIRECTION,
                 html: 'Ми кажемо «люблю тестувати», «вирішив тестувати», «дай перевірити» — завжди інфінітив. Англійською після одних слів іде <b>doing</b>, після інших — <b>to do</b>, а після деяких — просто <b>do</b>. Ось чотири правила, які покривають більшість випадків:' + rulesHtml
             },
             columns: [
