@@ -29,12 +29,28 @@
             <li class="${STEP}"><b>3.</b> Множина або незлічуване <b>загалом</b>, ім'я, місто, країна? → <b>без артикля</b></li>
         </ol>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const SPECIFIC = {
+        type: 'scale', title: 'Наскільки конкретно', from: 'Загалом', to: 'Саме це', gradient: 'politeness',
+        stops: [{ label: 'без артикля', note: 'загалом, усі' }, { label: 'a / an', note: 'одне з багатьох' }, { label: 'the', note: 'саме це, обом відомо' }]
+    };
+    const A_THE = tr('Перша згадка → друга', 'Вперше', [T('I saw'), T('a dog', 'dog', true), T('in the park.')],
+        'Вже відомий', [T('The dog', 'dog', true), T('was huge.')],
+        'Новий для слухача — a. Тепер обоє знаєте, про якого — the.');
+
     // -------------------------------------------------------------
     // 1. OVERVIEW
     // -------------------------------------------------------------
     const ITEMS = [
         {
             id: 'a_first',
+            visual: [at(SPECIFIC, ['a / an']), A_THE],
             column: 'a_an',
             name: 'a / an: одна з багатьох',
             short: 'Будь-яка, неважливо яка, або вперше згадуємо',
@@ -89,6 +105,7 @@
         },
         {
             id: 'the_known',
+            visual: at(SPECIFIC, ['the']),
             column: 'the',
             name: 'the: обом зрозуміло, яке саме',
             short: 'Вже згадували або видно з ситуації',
@@ -107,6 +124,7 @@
         },
         {
             id: 'the_unique',
+            visual: at(SPECIFIC, ['the'], 'Єдине у своєму роді: the sun, the internet, the CEO нашої компанії.'),
             column: 'the',
             name: 'the: єдине у своєму роді',
             short: 'Сонце, інтернет, уряд',
@@ -125,6 +143,7 @@
         },
         {
             id: 'the_superlative',
+            visual: at(SPECIFIC, ['the'], 'Найкращий може бути тільки один → the best, the first, the same.'),
             column: 'the',
             name: 'the: найкращий, перший, той самий',
             short: 'Найвищий ступінь, порядкові, same / only',
@@ -143,6 +162,7 @@
         },
         {
             id: 'zero_general',
+            visual: at(SPECIFIC, ['без артикля'], 'Про всі речі такого типу загалом: Cats are cute. I love coffee.'),
             column: 'zero',
             name: 'Без артикля: загалом',
             short: 'Множина й незлічуване, коли говоримо взагалі',
@@ -239,6 +259,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'a_vs_the',
+            visual: A_THE,
             title: 'a vs the',
             subtitle: 'Будь-яка чи та сама?',
             leftName: 'a / an',
@@ -255,6 +276,7 @@
         },
         {
             id: 'zero_vs_the',
+            visual: at(SPECIFIC, ['без артикля', 'the']),
             title: 'Загалом vs конкретне',
             subtitle: 'Кава взагалі чи кава в нашому офісі?',
             leftName: 'без артикля',
@@ -626,6 +648,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Три питання замість таблиці правил',
+                visual: SPECIFIC,
                 html: 'В українській артиклів немає, тому їх легко пропустити або поставити «про всяк випадок». Носій мови не згадує правила — він підсвідомо ставить собі три питання:' + decisionHtml
             },
             columns: [

@@ -28,12 +28,30 @@
         </div>
         <p class="mt-3 text-sm">Як у питанні: <i>Have I ever seen…?</i> → <b><i>Never have I seen…</i></b>. Немає допоміжного? Додай <b>do / does / did</b>: <i>I rarely work late</i> → <b><i>Rarely do I work late</i></b>.</p>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const inv = (title, from, to, caption) => tr(title, 'Звичайно', from, 'Інверсія', to, caption);
+    const NEVER = inv('Never вперед — і порядок як у питанні', [T('I'), T('have'), T('never'), T('seen'), T('such a mess.')],
+        [T('Never', 'never', true), T('have', 'have', true), T('I'), T('seen'), T('such a mess.')],
+        'Заперечне слово на початку → далі допоміжне + підмет, як у питанні.');
+    const HAD_I = inv('If зникає, had виходить уперед', [T('If', 'if'), T('I'), T('had'), T('known,'), T('I would have come.')],
+        [T('Had', 'had', true), T('I'), T('known,'), T('I would have come.')]);
+    const SHOULD_YOU = inv('Should you = If you', [T('If', 'if'), T('you'), T('have'), T('any questions,'), T('call me.')],
+        [T('Should', 'should', true), T('you'), T('have'), T('any questions,'), T('call me.')]);
+    const SO_DO_I = tr('Я теж', 'Звичайно', [T('I'), T('do'), T('too.', 'too')], 'Інверсія', [T('So', 'so', true), T('do', 'do', true), T('I.', 'I')]);
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: grouped by what triggers the inversion
     // -------------------------------------------------------------
     const ITEMS = [
         {
             id: 'never', column: 'negative',
+            visual: NEVER,
             name: 'Never / Rarely / Seldom', short: 'Ніколи / рідко',
             flow: [{ label: 'Початок', value: 'Never, Rarely, Seldom' }, { label: 'Далі', value: 'aux + S + V' }],
             formula: [
@@ -50,6 +68,7 @@
         },
         {
             id: 'not_only', column: 'negative',
+            visual: inv('Not only вперед', [T('She', 'she'), T('is', 'is'), T('not only', 'no'), T('smart,', 'smart'), T('but also kind.', 'b')], [T('Not only', 'no', true), T('is', 'is', true), T('she', 'she'), T('smart,', 'smart'), T('but she is also kind.', 'b')]),
             name: 'Not only … but also', short: 'Не лише …, а й',
             flow: [{ label: 'Перша частина', value: 'інверсія' }, { label: 'Друга', value: 'звичайний порядок + also' }],
             formula: [
@@ -146,6 +165,7 @@
         },
         {
             id: 'had_i', column: 'conditional',
+            visual: HAD_I,
             name: 'Had I known = If I had known', short: 'Якби я знав (минуле)',
             flow: [{ label: 'Замість', value: 'If + had' }, { label: 'Тип', value: 'Third Conditional' }],
             formula: [
@@ -162,6 +182,7 @@
         },
         {
             id: 'should_you', column: 'conditional',
+            visual: SHOULD_YOU,
             name: 'Should you = If you', short: 'Якщо раптом',
             flow: [{ label: 'Замість', value: 'If you + V' }, { label: 'Стиль', value: 'ввічливо, листи' }],
             formula: [
@@ -178,6 +199,7 @@
         },
         {
             id: 'were_i', column: 'conditional',
+            visual: inv('Were I = If I were', [T('If', 'if'), T('I'), T('were'), T('you,'), T("I'd accept.")], [T('Were', 'were', true), T('I'), T('you,'), T("I'd accept.")]),
             name: 'Were I = If I were', short: 'Якби я (зараз)',
             flow: [{ label: 'Замість', value: 'If I were' }, { label: 'Тип', value: 'Second Conditional' }],
             formula: [
@@ -194,6 +216,7 @@
         },
         {
             id: 'so_do_i', column: 'short',
+            visual: SO_DO_I,
             name: 'So do I', short: 'Я теж (+)',
             flow: [{ label: 'Згода з', value: 'стверджувальним' }, { label: 'Допоміжне', value: 'те саме, що в репліці' }],
             formula: [
@@ -264,6 +287,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'normal_vs_inverted',
+            visual: NEVER,
             title: 'I have never seen vs Never have I seen',
             subtitle: 'Нейтрально чи з емоцією?',
             leftName: 'Звичайний порядок', leftTag: 'Нейтрально, розмова',
@@ -278,6 +302,7 @@
         },
         {
             id: 'if_had_vs_had',
+            visual: HAD_I,
             title: 'If I had known vs Had I known',
             subtitle: 'Third Conditional без if',
             leftName: 'If I had known', leftTag: 'Звичайно',
@@ -292,6 +317,7 @@
         },
         {
             id: 'if_you_vs_should_you',
+            visual: SHOULD_YOU,
             title: 'If you need vs Should you need',
             subtitle: 'Ввічливість у листах',
             leftName: 'If you need', leftTag: 'Звичайно',
@@ -676,6 +702,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Інверсія = порядок слів питання в ствердженні',
+                visual: NEVER,
                 html: 'Коли речення починається із заперечного чи обмежувального слова (<i>never, rarely, only when, not until</i>) або з умовного <i>had / should / were</i> замість <i>if</i>, допоміжне дієслово стає <b>перед</b> підметом. Так звучать промови, звіти, ділові листи й емоційні історії. А в розмові ти щодня кажеш <i>So do I</i> й <i>Neither am I</i> — це теж інверсія.' + schemeHtml
             },
             columns: [

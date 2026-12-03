@@ -23,12 +23,31 @@
             <div class="${CHIP} bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200"><b>Зв'язка між реченнями</b><br>A. However, B. · A. Therefore, B.</div>
         </div>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const BUT_HOWEVER = tr('but → However: нове речення', 'but', [T('It was late,', 'a'), T('but', 'c', true), T('we continued.', 'b')],
+        'However', [T('It was late.', 'a'), T('However,', 'c', true), T('we continued.', 'b')],
+        'However починає нове речення: крапка перед ним, кома після.');
+    const ALTHOUGH_DESPITE = tr('although + речення → despite + іменник', 'although', [T('Although', 'c', true), T('it was raining,', 'x'), T('we went out.', 'r')],
+        'despite', [T('Despite', 'c', true), T('the rain,', 'x'), T('we went out.', 'r')],
+        'Після despite немає підмета з дієсловом — тільки іменник або -ing.');
+    const BECAUSE_OF = tr('because + речення → because of + іменник', 'because', [T('We stayed home', 's'), T('because', 'c', true), T('it rained.', 'x')],
+        'because of', [T('We stayed home', 's'), T('because of', 'c', true), T('the rain.', 'x')]);
+    const SO_THEREFORE = tr('so → Therefore: формальніше', 'so', [T('The tests failed,', 'a'), T('so', 'c', true), T('we postponed the release.', 'b')],
+        'Therefore', [T('The tests failed.', 'a'), T('Therefore,', 'c', true), T('we postponed the release.', 'b')]);
+
     // -------------------------------------------------------------
     // 1. OVERVIEW: grouped by the logical relation
     // -------------------------------------------------------------
     const ITEMS = [
         {
             id: 'however', column: 'contrast',
+            visual: BUT_HOWEVER,
             name: 'but / however', short: 'Але / однак',
             flow: [{ label: 'but', value: 'всередині речення' }, { label: 'however', value: 'на початку нового речення' }],
             formula: [
@@ -45,6 +64,7 @@
         },
         {
             id: 'although', column: 'contrast',
+            visual: ALTHOUGH_DESPITE,
             name: 'although / even though', short: 'Хоча',
             flow: [{ label: 'Далі', value: 'підмет + дієслово' }, { label: 'Сила', value: 'even though — сильніше' }],
             formula: [
@@ -61,6 +81,7 @@
         },
         {
             id: 'despite', column: 'contrast',
+            visual: ALTHOUGH_DESPITE,
             name: 'despite / in spite of', short: 'Незважаючи на',
             flow: [{ label: 'Далі', value: 'іменник або V-ing' }, { label: 'Не', value: 'despite of ✗' }],
             formula: [
@@ -93,6 +114,7 @@
         },
         {
             id: 'because', column: 'cause',
+            visual: BECAUSE_OF,
             name: 'because / because of', short: 'Тому що / через',
             flow: [{ label: 'because', value: '+ речення' }, { label: 'because of', value: '+ іменник' }],
             formula: [
@@ -141,6 +163,7 @@
         },
         {
             id: 'therefore', column: 'cause',
+            visual: SO_THEREFORE,
             name: 'therefore / as a result', short: 'Тому / в результаті',
             flow: [{ label: 'Позиція', value: 'на початку речення' }, { label: 'Стиль', value: 'письмово, звіти' }],
             formula: [
@@ -275,6 +298,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'although_vs_despite',
+            visual: ALTHOUGH_DESPITE,
             title: 'although vs despite',
             subtitle: 'Речення чи іменник?',
             leftName: 'although', leftTag: '+ підмет + дієслово',
@@ -289,6 +313,7 @@
         },
         {
             id: 'because_vs_because_of',
+            visual: BECAUSE_OF,
             title: 'because vs because of',
             subtitle: 'Та сама логіка, що з although',
             leftName: 'because', leftTag: '+ речення',
@@ -303,6 +328,7 @@
         },
         {
             id: 'but_vs_however',
+            visual: BUT_HOWEVER,
             title: 'but vs however',
             subtitle: 'Розмова чи лист?',
             leftName: 'but', leftTag: 'Всередині речення',
@@ -317,6 +343,7 @@
         },
         {
             id: 'so_vs_therefore',
+            visual: SO_THEREFORE,
             title: 'so vs therefore',
             subtitle: 'Те саме «тому», різний стиль',
             leftName: 'so', leftTag: 'Розмова, чат',
@@ -701,6 +728,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Головне — що йде після зв\'язки',
+                visual: [BUT_HOWEVER, ALTHOUGH_DESPITE],
                 html: 'Коннектори показують логіку: протиставлення, причину, додавання, мету. Помилка зазвичай не у виборі слова, а в тому, що стоїть <b>після</b> нього: речення, іменник чи кома й нове речення. Та ще у стилі: <i>but / so</i> — для розмови, <i>however / therefore</i> — для листів і звітів.' + patternsHtml
             },
             columns: [

@@ -26,6 +26,24 @@
         </div>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Головне питання: без цієї частини зрозуміло, про кого мова? Ні → без ком. Так → коми, і жодного that.</p>`;
 
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const MERGE = tr('Два речення → одне', 'Два речення', [T('The bug', 'bug'), T('crashed the app.', 'crash'), T('I'), T('found'), T('the bug.', 'bug2')],
+        'Одне речення', [T('The bug', 'bug'), T('that', 'that', true), T('I'), T('found'), T('crashed the app.', 'crash')],
+        'Повторене слово зникає, замість нього — that / which / who.');
+    const WHO_WHICH = {
+        type: 'scale', title: 'Про кого чи про що?', from: 'Людина', to: 'Річ', gradient: 'politeness',
+        stops: [{ label: 'who', note: 'людина' }, { label: 'that', note: 'будь-що, без ком' }, { label: 'which', note: 'річ, ідея' }]
+    };
+    const OMIT = tr('that можна прибрати', 'Повністю', [T('The course'), T('that', 'that', true), T('I took'), T('was great.')],
+        'Розмовно', [T('The course'), T('I took', 'I took', true), T('was great.')],
+        'Після that стоїть свій підмет (I) → that можна викинути.');
+
     // -------------------------------------------------------------
     // 1. OVERVIEW
     // -------------------------------------------------------------
@@ -33,6 +51,7 @@
         // ---------- who / which / that / whose ----------
         {
             id: 'who_people', column: 'pronoun',
+            visual: at(WHO_WHICH, ['who']),
             name: 'who — про людей', short: 'the developer who…',
             flow: [{ label: 'Про кого', value: 'людина' }, { label: 'Слово', value: 'who' }],
             formula: [
@@ -49,6 +68,7 @@
         },
         {
             id: 'which_things', column: 'pronoun',
+            visual: at(WHO_WHICH, ['which']),
             name: 'which — про речі', short: 'the bug which…',
             flow: [{ label: 'Про що', value: 'річ, тварина, ідея' }, { label: 'Слово', value: 'which' }],
             formula: [
@@ -65,6 +85,7 @@
         },
         {
             id: 'that_both', column: 'pronoun',
+            visual: at(WHO_WHICH, ['that'], 'Але після коми that не буває — тільки who / which.'),
             name: 'that — універсальне', short: 'the bug that… · the guy that…',
             flow: [{ label: 'Про кого / що', value: 'будь-що' }, { label: 'Умова', value: 'без ком' }],
             formula: [
@@ -131,6 +152,7 @@
         },
         {
             id: 'omit_pronoun', column: 'commas',
+            visual: OMIT,
             name: 'Займенник можна пропустити', short: 'the bug (that) I found',
             flow: [{ label: 'Коли', value: 'після нього є свій підмет' }, { label: 'Тобто', value: 'the bug I found' }],
             formula: [
@@ -215,6 +237,7 @@
         // ---------- more patterns ----------
         {
             id: 'preposition_end', column: 'advanced',
+            visual: tr('Прийменник їде в кінець', 'Формально', [T('the project', 'p'), T('on which', 'on'), T('I am working', 'w')], 'Розмовно', [T('the project', 'p'), T("I'm working", 'w'), T('on', 'on', true)]),
             name: 'Прийменник у кінці', short: 'the person I talked to',
             flow: [{ label: 'Розмовно', value: 'прийменник у кінці' }, { label: 'Формально', value: 'to whom / in which' }],
             formula: [
@@ -231,6 +254,7 @@
         },
         {
             id: 'reduced', column: 'advanced',
+            visual: tr('who were зникає', 'Повністю', [T('The users', 'u'), T('who were', 'ww'), T('affected', 'a'), T('get a refund.', 'r')], 'Коротко', [T('The users', 'u'), T('affected', 'a', true), T('get a refund.', 'r')]),
             name: 'Скорочення: -ing / V3', short: 'the guy sitting there',
             flow: [{ label: '-ing', value: 'who is / which is doing' }, { label: 'V3', value: 'which was done' }],
             formula: [
@@ -269,6 +293,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'who_vs_which',
+            visual: at(WHO_WHICH, ['who', 'which']),
             title: 'who vs which',
             subtitle: 'Людина чи річ?',
             leftName: 'who', leftTag: 'Людина',
@@ -325,6 +350,7 @@
         },
         {
             id: 'subject_vs_object',
+            visual: OMIT,
             title: 'the bug that… vs the bug I…',
             subtitle: 'Коли that можна викинути',
             leftName: 'that — підмет', leftTag: 'Не можна пропустити',
@@ -688,6 +714,7 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 Українське «який» — це п\'ять англійських слів',
+                visual: MERGE,
                 html: 'Ми кажемо «людина, <b>яка</b>», «баг, <b>який</b>», «місто, <b>де</b>» — і не думаємо. Англійською слово залежить від того, <b>про кого чи що</b> йдеться, і від того, <b>чи стоять коми</b>:' + rulesHtml
             },
             columns: [

@@ -15,15 +15,33 @@
     const L = text => `<mark class="${MARK_LEFT}">${text}</mark>`;
     const R = text => `<mark class="${MARK_RIGHT}">${text}</mark>`;
 
-    const STEP = 'flex-1 min-w-[9rem] p-2.5 rounded-xl text-xs';
-    const scaleHtml = `
-        <div class="mt-3 flex flex-wrap gap-1.5" data-testid="future-scale">
-            <div class="${STEP} bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100"><b>will</b><br>вирішив щойно, думка, обіцянка</div>
-            <div class="${STEP} bg-violet-100 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100"><b>be going to</b><br>план-намір, є ознаки</div>
-            <div class="${STEP} bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100"><b>Present Continuous</b><br>домовлено, в календарі</div>
-            <div class="${STEP} bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100"><b>Present Simple</b><br>офіційний розклад</div>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Зліва направо — від «щойно спало на думку» до «вже точно, за розкладом».</p>`;
+
+    // Memory pictures (rendered by assets/js/core/visuals.js).
+    const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
+    const tr = (title, fromLabel, from, toLabel, to, caption) => ({ type: 'transform', title, fromLabel, from, toLabel, to, caption });
+    /** A word of a transform: same `k` in both sentences = the same word moving. */
+    const T = (t, k, hl) => ({ t, k: k || t, hl: !!hl });
+    const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
+
+    const PLAN = {
+        type: 'scale', title: 'Наскільки план визначений', from: 'Щойно спало на думку', to: 'Вже в розкладі', gradient: 'time',
+        stops: [
+            { label: 'will', note: 'вирішив зараз' }, { label: 'be going to', note: 'намір' },
+            { label: 'Present Continuous', note: 'домовлено' }, { label: 'Present Simple', note: 'розклад' }
+        ]
+    };
+    const PREDICT = {
+        type: 'scale', title: 'На чому тримається прогноз', from: 'Сумнів', to: 'Бачу докази', gradient: 'certainty',
+        stops: [{ label: 'might', note: 'може бути' }, { label: 'will', note: 'я так думаю' }, { label: 'be going to', note: 'видно ознаки' }]
+    };
+    const WHEN_PRESENT = tr('Після when — без will', 'Калька ✗', [T("I'll text you"), T('when'), T('I'), T('will', 'will', true), T('get home')],
+        'Правильно ✓', [T("I'll text you"), T('when'), T('I'), T('get home', 'get home', true)],
+        'Will живе тільки в головній частині речення.');
+    const AT_VS_BY = tl('В процесі чи вже готово?', [
+        { kind: 'span', from: 66, to: 86, label: "at 3 pm I'll be running tests", tone: 'violet' },
+        { kind: 'arrow', from: 50, to: 72, label: "by 3 pm I'll have finished", tone: 'emerald' },
+        { kind: 'point', at: 76, label: '3 pm', tone: 'rose' }
+    ], 'at — у самому процесі; by — до цього моменту вже готово.');
 
     // -------------------------------------------------------------
     // 1. OVERVIEW
@@ -31,6 +49,7 @@
     const ITEMS = [
         {
             id: 'will_decision', column: 'will',
+            visual: at(PLAN, ['will']),
             name: 'Рішення в моменті', short: 'will',
             flow: [{ label: 'Коли вирішив', value: 'просто зараз' }, { label: 'Форма', value: 'will + V' }],
             formula: [
@@ -47,6 +66,7 @@
         },
         {
             id: 'will_prediction', column: 'will',
+            visual: at(PREDICT, ['will']),
             name: 'Прогноз-думка', short: 'I think … will',
             flow: [{ label: 'На чому', value: 'думка, досвід' }, { label: 'Маркери', value: 'think, probably, sure' }],
             formula: [
@@ -95,6 +115,7 @@
         },
         {
             id: 'going_plan', column: 'going',
+            visual: at(PLAN, ['be going to']),
             name: 'План-намір', short: 'be going to',
             flow: [{ label: 'Коли вирішив', value: 'раніше' }, { label: 'Форма', value: 'am / is / are going to + V' }],
             formula: [
@@ -111,6 +132,7 @@
         },
         {
             id: 'going_evidence', column: 'going',
+            visual: at(PREDICT, ['be going to'], 'Хмари, червоний CI, 40 відкритих багів — є докази.'),
             name: 'Прогноз за ознаками', short: 'Look! It\'s going to…',
             flow: [{ label: 'На чому', value: 'бачу зараз' }, { label: 'Маркери', value: 'Look! Watch out!' }],
             formula: [
@@ -127,6 +149,7 @@
         },
         {
             id: 'was_going_to', column: 'going',
+            visual: tl('Збирався, але…', [{ kind: 'arrow', from: 12, to: 34, label: 'I was going to call you…', tone: 'violet' }, { kind: 'point', at: 36, label: '…but I forgot ✗', tone: 'rose' }]),
             name: 'Збирався, але…', short: 'was going to',
             flow: [{ label: 'Що', value: 'план у минулому' }, { label: 'Результат', value: 'не відбувся' }],
             formula: [
@@ -143,6 +166,7 @@
         },
         {
             id: 'present_cont_future', column: 'present',
+            visual: at(PLAN, ['Present Continuous']),
             name: 'Домовленості', short: 'Present Continuous',
             flow: [{ label: 'Що', value: 'вже домовився, є в календарі' }, { label: 'Маркер', value: 'час обов\'язковий' }],
             formula: [
@@ -159,6 +183,7 @@
         },
         {
             id: 'present_simple_timetable', column: 'present',
+            visual: at(PLAN, ['Present Simple']),
             name: 'Розклад', short: 'Present Simple',
             flow: [{ label: 'Що', value: 'потяги, рейси, події' }, { label: 'Хто вирішує', value: 'не ти — розклад' }],
             formula: [
@@ -175,6 +200,7 @@
         },
         {
             id: 'time_clauses', column: 'present',
+            visual: WHEN_PRESENT,
             name: 'when / as soon as / until + Present', short: 'Без will після when',
             flow: [{ label: 'Після', value: 'when, after, before, as soon as, until, if' }, { label: 'Не', value: 'when I will ✗' }],
             formula: [
@@ -191,6 +217,7 @@
         },
         {
             id: 'future_continuous', column: 'advanced',
+            visual: tl('Буду в процесі', [{ kind: 'span', from: 66, to: 86, label: "I'll be running the demo", tone: 'violet' }, { kind: 'point', at: 74, label: 'at 10 am', tone: 'rose' }]),
             name: 'Буду в процесі', short: 'will be doing',
             flow: [{ label: 'Коли', value: 'у момент у майбутньому' }, { label: 'Форма', value: 'will be + V-ing' }],
             formula: [
@@ -207,6 +234,7 @@
         },
         {
             id: 'future_perfect', column: 'advanced',
+            visual: tl('Буде готово до…', [{ kind: 'arrow', from: 50, to: 72, label: "we'll have finished the migration", tone: 'emerald' }, { kind: 'point', at: 78, label: 'by Monday', tone: 'rose' }]),
             name: 'Буде зроблено до…', short: 'will have done',
             flow: [{ label: 'Маркер', value: 'by Friday, by then' }, { label: 'Форма', value: 'will have + V3' }],
             formula: [
@@ -223,6 +251,7 @@
         },
         {
             id: 'about_to', column: 'advanced',
+            visual: tl('Ось-ось', [{ kind: 'arrow', from: 46, to: 56, label: "I'm about to leave", tone: 'amber' }], 'Майже «зараз»: ще мить — і станеться.'),
             name: 'Ось-ось', short: 'be about to',
             flow: [{ label: 'Коли', value: 'за хвилину' }, { label: 'Форма', value: 'am / is / are about to + V' }],
             formula: [
@@ -239,6 +268,7 @@
         },
         {
             id: 'might', column: 'advanced',
+            visual: at(PREDICT, ['might']),
             name: 'Може бути', short: 'might / may',
             flow: [{ label: 'Впевненість', value: '~50%' }, { label: 'Форма', value: 'might / may + V' }],
             formula: [
@@ -261,6 +291,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'will_vs_going_to',
+            visual: at(PLAN, ['will', 'be going to']),
             title: 'will vs be going to',
             subtitle: 'Вирішив щойно чи вже давно?',
             leftName: 'will', leftTag: 'Рішення зараз',
@@ -275,6 +306,7 @@
         },
         {
             id: 'evidence_vs_opinion',
+            visual: at(PREDICT, ['will', 'be going to']),
             title: "It's going to vs It will",
             subtitle: 'Прогноз: бачу чи думаю?',
             leftName: 'going to', leftTag: 'Є ознаки',
@@ -289,6 +321,7 @@
         },
         {
             id: 'meeting_vs_going_to_meet',
+            visual: at(PLAN, ['be going to', 'Present Continuous']),
             title: "I'm meeting vs I'm going to meet",
             subtitle: 'Домовлено чи тільки намір?',
             leftName: 'Present Continuous', leftTag: 'Домовлено з людьми',
@@ -303,6 +336,7 @@
         },
         {
             id: 'when_present_vs_will',
+            visual: WHEN_PRESENT,
             title: 'when I get vs when I will get',
             subtitle: 'Після when / if — без will',
             leftName: 'when + Present', leftTag: '✓ Правильно',
@@ -317,6 +351,7 @@
         },
         {
             id: 'continuous_vs_perfect',
+            visual: AT_VS_BY,
             title: 'will be doing vs will have done',
             subtitle: 'У процесі чи вже готово?',
             leftName: 'will be doing', leftTag: 'Буде в процесі',
@@ -673,7 +708,8 @@
             tabLabel: '🧭 Карта',
             intro: {
                 label: '💡 В англійській немає одного «майбутнього часу»',
-                html: 'Українською ми просто кажемо «зроблю» чи «буду робити». Англійською форму обирають за тим, <b>наскільки план вже визначений</b>: щойно спало на думку, вже вирішено, домовлено з людьми чи стоїть в офіційному розкладі.' + scaleHtml
+                visual: PLAN,
+                html: 'Українською ми просто кажемо «зроблю» чи «буду робити». Англійською форму обирають за тим, <b>наскільки план вже визначений</b>: щойно спало на думку, вже вирішено, домовлено з людьми чи стоїть в офіційному розкладі.'
             },
             columns: [
                 { id: 'will', label: 'WILL', hint: 'Рішення зараз, думка, обіцянка', tone: 'emerald' },
