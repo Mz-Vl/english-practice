@@ -53,10 +53,19 @@ EP.TOPIC_REGISTRY = [
     },
     {
         id: 'prepositions',
+        file: 'data/topics/prepositions.js',
         icon: '📍',
         title: 'Prepositions',
-        description: 'in / on / at для часу й місця, прийменники після дієслів і прикметників.',
-        tags: ['Grammar'],
+        description: 'in / on / at для часу й місця, for / since, by / until і прийменники після слів (depend on, good at). Карта, «битва», тренажер і «Написати самому».',
+        tags: ['Grammar', 'Prepositions'],
+        status: 'ready'
+    },
+    {
+        id: 'phrasal-verbs',
+        icon: '🧩',
+        title: 'Phrasal Verbs',
+        description: 'Найуживаніші фразові дієслова для роботи й життя: figure out, set up, run into, put off.',
+        tags: ['Vocabulary'],
         status: 'planned'
     }
 ];
