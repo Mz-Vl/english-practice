@@ -6,14 +6,14 @@ import { TopicPage } from './pages/topic.page';
 type Fixtures = {
     home: HomePage;
     topic: TopicPage;
-    /** Помилки JS, зібрані під час тесту. Автоматично перевіряються після кожного тесту. */
+    /** JS errors collected during the test. Asserted automatically after every test. */
     jsErrors: string[];
 };
 
 /**
- * Режим без інтернету: якщо задано TAILWIND_CSS_FILE (зібраний Tailwind CSS),
- * запити до CDN Tailwind і Google Fonts підміняються локальними відповідями.
- * У CI не використовується: там сторінка вантажить справжній CDN, як на GitHub Pages.
+ * Offline mode: when TAILWIND_CSS_FILE points to a prebuilt Tailwind CSS file,
+ * requests to the Tailwind CDN and Google Fonts are fulfilled locally.
+ * Not used in CI: there the page loads the real CDN, exactly like on GitHub Pages.
  */
 const offlineCss = process.env.TAILWIND_CSS_FILE ? fs.readFileSync(process.env.TAILWIND_CSS_FILE, 'utf8') : null;
 
@@ -37,7 +37,7 @@ export const test = base.extend<Fixtures>({
             if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
         });
         await use(errors);
-        expect(errors, 'На сторінці не має бути JS-помилок').toEqual([]);
+        expect(errors, 'The page must not produce JS errors').toEqual([]);
     }, { auto: true }],
 
     home: async ({ page }, use) => {

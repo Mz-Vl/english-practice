@@ -1,6 +1,6 @@
 /**
- * Мінімальний статичний сервер без залежностей (для тестів і локального перегляду).
- * Поводиться як GitHub Pages: віддає файли з кореня репозиторію, "/" -> index.html.
+ * Minimal zero-dependency static server (for tests and local preview).
+ * Behaves like GitHub Pages: serves files from the repo root, "/" -> index.html.
  *
  *   node scripts/serve.js            -> http://localhost:4173
  *   PORT=8080 node scripts/serve.js
@@ -26,7 +26,7 @@ http.createServer((req, res) => {
     const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     let filePath = path.join(ROOT, urlPath);
 
-    // Не випускаємо запити за межі репозиторію та не віддаємо службові теки.
+    // Never serve files outside the repo or internal folders.
     if (!filePath.startsWith(ROOT) || /[\\/](node_modules|\.git)([\\/]|$)/.test(filePath)) {
         res.writeHead(403).end('Forbidden');
         return;

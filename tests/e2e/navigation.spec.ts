@@ -4,8 +4,8 @@ import type { TabId } from '../pages/topic.page';
 const TOPIC = 'perfect-tenses';
 const TABS: TabId[] = ['timeline', 'versus', 'trainer'];
 
-test.describe('Навігація по вкладках', () => {
-    test('за замовчуванням відкрита перша вкладка', async ({ topic }) => {
+test.describe('Tab navigation', () => {
+    test('first tab is open by default', async ({ topic }) => {
         await topic.open(TOPIC);
         await expect(topic.section('timeline')).toBeVisible();
         await expect(topic.section('versus')).toBeHidden();
@@ -14,7 +14,7 @@ test.describe('Навігація по вкладках', () => {
     });
 
     for (const tab of TABS) {
-        test(`вкладка «${tab}»: перемикання показує тільки її та оновлює хеш`, async ({ topic, page }) => {
+        test(`tab "${tab}": switching shows only it and updates the hash`, async ({ topic, page }) => {
             await topic.open(TOPIC);
             await topic.openTab(tab);
 
@@ -25,33 +25,33 @@ test.describe('Навігація по вкладках', () => {
             await expect(topic.tabButton(tab)).toHaveAttribute('aria-selected', 'true');
         });
 
-        test(`пряме посилання #${tab} відкриває цю вкладку`, async ({ topic }) => {
+        test(`deep link #${tab} opens that tab`, async ({ topic }) => {
             await topic.open(TOPIC, tab);
             await expect(topic.section(tab)).toBeVisible();
         });
     }
 
-    test('бейдж вкладки тренажера показує кількість питань', async ({ topic, page }) => {
+    test('trainer tab badge shows the question count', async ({ topic, page }) => {
         await topic.open(TOPIC);
         const total = await page.evaluate(id => (window as any).EP.topics[id].trainer.questions.length, TOPIC);
         await expect(topic.tabButton('trainer')).toContainText(String(total));
     });
 
-    test('невідомий хеш відкриває першу вкладку', async ({ topic, page }) => {
+    test('unknown hash falls back to the first tab', async ({ topic, page }) => {
         await page.goto(`/topic.html?id=${TOPIC}#does-not-exist`);
         await expect(topic.section('timeline')).toBeVisible();
     });
 });
 
-test.describe('Помилкові адреси теми', () => {
+test.describe('Invalid topic URLs', () => {
     const cases = [
-        { name: 'невідома тема', url: '/topic.html?id=nope', message: /не знайдено/ },
-        { name: 'запланована тема', url: '/topic.html?id=conditionals', message: /в розробці/ },
-        { name: 'без параметра id', url: '/topic.html', message: /не обрано/ }
+        { name: 'unknown topic', url: '/topic.html?id=nope', message: /не знайдено/ },
+        { name: 'planned topic', url: '/topic.html?id=conditionals', message: /в розробці/ },
+        { name: 'missing id parameter', url: '/topic.html', message: /не обрано/ }
     ];
 
     for (const c of cases) {
-        test(`${c.name} → зрозуміле повідомлення і шлях назад`, async ({ topic, page }) => {
+        test(`${c.name} → clear message and a way back`, async ({ topic, page }) => {
             await page.goto(c.url);
             await expect(topic.error).toBeVisible();
             await expect(topic.error).toContainText(c.message);

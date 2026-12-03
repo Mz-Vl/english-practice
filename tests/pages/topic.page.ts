@@ -10,9 +10,9 @@ type Question = {
     correct: number;
 };
 
-/** Page Object: сторінка теми (topic.html?id=...). Працює і на десктопі, і на мобільному. */
+/** Page Object: topic page (topic.html?id=...). Works on both desktop and mobile layouts. */
 export class TopicPage {
-    // Таймлайн
+    // Timeline
     readonly timelineBadge: Locator;
     readonly timelineSvg: Locator;
     readonly tenseEssence: Locator;
@@ -20,10 +20,10 @@ export class TopicPage {
     readonly cheatToggle: Locator;
     readonly cheatSheet: Locator;
 
-    // Битва
+    // Versus
     readonly versusTitle: Locator;
 
-    // Тренажер
+    // Trainer
     readonly quizCard: Locator;
     readonly quizProgress: Locator;
     readonly quizContext: Locator;
@@ -75,9 +75,9 @@ export class TopicPage {
         await this.page.goto(`/topic.html?id=${encodeURIComponent(topicId)}${tab ? `#${tab}` : ''}`);
     }
 
-    // ---------------------------------------------------------------- вкладки
+    // ---------------------------------------------------------------- tabs
 
-    /** Видима кнопка вкладки: на десктопі — верхня навігація, на мобільному — нижня смуга. */
+    /** The visible tab button: top navigation on desktop, the strip below the header on mobile. */
     tabButton(tab: TabId): Locator {
         return this.page.locator(`[role="tab"][data-tab="${tab}"]`).filter({ visible: true });
     }
@@ -91,19 +91,19 @@ export class TopicPage {
         await expect(this.section(tab)).toBeVisible();
     }
 
-    // ---------------------------------------------------------------- таймлайн
+    // ---------------------------------------------------------------- timeline
 
     tenseButton(id: string): Locator {
         return this.page.getByTestId(`tense-btn-${id}`);
     }
 
-    // ---------------------------------------------------------------- битва
+    // ---------------------------------------------------------------- versus
 
     versusButton(id: string): Locator {
         return this.page.getByTestId(`versus-btn-${id}`);
     }
 
-    // ---------------------------------------------------------------- тренажер
+    // ---------------------------------------------------------------- trainer
 
     filter(id: string): Locator {
         return this.page.getByTestId(`filter-${id}`);
@@ -116,22 +116,22 @@ export class TopicPage {
     async progress(): Promise<{ current: number; total: number }> {
         const text = (await this.quizProgress.textContent()) ?? '';
         const match = text.match(/(\d+)\s*з\s*(\d+)/);
-        if (!match) throw new Error(`Не вдалося розібрати прогрес: "${text}"`);
+        if (!match) throw new Error(`Cannot parse progress: "${text}"`);
         return { current: Number(match[1]), total: Number(match[2]) };
     }
 
-    /** Знаходить поточне питання в даних теми (питання перемішуються, тому шукаємо за ситуацією). */
+    /** Finds the current question in the topic data (questions are shuffled, so we match by context). */
     async currentQuestion(topicId: string): Promise<Question> {
         const context = (await this.quizContext.textContent()) ?? '';
         const question = await this.page.evaluate(([id, ctx]) => {
             const topic = (window as any).EP.topics[id];
             return topic.trainer.questions.find((q: any) => q.context === ctx);
         }, [topicId, context] as const);
-        if (!question) throw new Error(`Питання з контекстом "${context}" не знайдено в даних`);
+        if (!question) throw new Error(`Question with context "${context}" not found in topic data`);
         return question;
     }
 
-    /** Відповідає на поточне питання правильно або неправильно. Повертає саме питання. */
+    /** Answers the current question correctly or incorrectly. Returns the question. */
     async answer(topicId: string, correctly: boolean): Promise<Question> {
         const q = await this.currentQuestion(topicId);
         const index = correctly ? q.correct : (q.correct + 1) % q.options.length;

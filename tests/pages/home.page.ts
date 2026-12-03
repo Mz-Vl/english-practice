@@ -1,6 +1,6 @@
 import { type Page, type Locator } from '@playwright/test';
 
-/** Page Object: головна сторінка зі списком тем. */
+/** Page Object: home page with the list of topics. */
 export class HomePage {
     readonly topicList: Locator;
     readonly themeToggle: Locator;
