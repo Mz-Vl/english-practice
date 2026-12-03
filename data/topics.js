@@ -75,6 +75,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Connectors',
         description: 'Слова-зв\'язки для логічного мовлення: however, therefore, although, despite, in addition.',
         tags: ['Writing'],
+        status: 'ready',
+        file: 'data/topics/connectors.js'
+    },
+    {
+        id: 'collocations',
+        icon: '🤝',
+        title: 'Collocations',
+        description: 'Слова, які «дружать»: make a decision, do research, take a break, heavy traffic.',
+        tags: ['Vocabulary'],
         status: 'planned'
     }
 ];
