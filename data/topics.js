@@ -11,7 +11,7 @@
  */
 EP.TOPIC_GROUPS = [
     { id: 'tenses', icon: '⏳', title: 'Часи', description: 'Теперішнє, минуле й майбутнє: коли який час звучить природно.' },
-    { id: 'structures', icon: '🏗️', title: 'Конструкції речення', description: 'Умови, пасив, переказ чужих слів та інверсія.' },
+    { id: 'structures', icon: '🏗️', title: 'Конструкції речення', description: 'Умови, пасив, переказ чужих слів, інверсія та doing / to do.' },
     { id: 'small-words', icon: '🎯', title: 'Маленькі слова — великі помилки', description: 'Модальні дієслова, артиклі й прийменники.' },
     { id: 'vocabulary', icon: '🧠', title: 'Лексика й зв\'язність', description: 'Фразові дієслова, колокації та зв\'язки, щоб звучати природно й логічно.' }
 ];
@@ -93,9 +93,19 @@ EP.TOPIC_REGISTRY = [
     {
         id: 'gerund-infinitive',
         group: 'structures',
+        file: 'data/topics/gerund-infinitive.js',
         icon: '🔧',
         title: 'Gerund & Infinitive',
         description: 'Doing чи to do: enjoy working, decide to leave, stop smoking vs stop to smoke.',
+        tags: ['Grammar'],
+        status: 'ready'
+    },
+    {
+        id: 'relative-clauses',
+        group: 'structures',
+        icon: '🪢',
+        title: 'Relative Clauses',
+        description: 'who, which, that, whose і where: як з\'єднати два речення в одне — the bug that we found, the tester who…',
         tags: ['Grammar'],
         status: 'planned'
     },
