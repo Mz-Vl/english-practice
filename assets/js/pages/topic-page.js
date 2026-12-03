@@ -7,8 +7,8 @@
 
     const esc = EP.util.escape;
 
-    const NAV_ACTIVE = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm flex items-center gap-1.5';
-    const NAV_IDLE = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+    const NAV_ACTIVE = 'px-4 py-1.5 whitespace-nowrap rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm flex items-center gap-1.5';
+    const NAV_IDLE = 'px-4 py-1.5 whitespace-nowrap rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
     const MOB_ACTIVE = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-center whitespace-nowrap bg-indigo-600 text-white shadow-sm';
     const MOB_IDLE = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-center whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
 
@@ -48,7 +48,7 @@
                 ${tabs.map(t => `
                     <button type="button" role="tab" data-tab="${t.id}" data-testid="tab-${t.id}" class="${NAV_IDLE}">
                         ${esc(t.label)}
-                        ${t.badge != null ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">${esc(t.badge)}</span>` : ''}
+                        ${t.badge != null ? `<span class="hidden lg:inline px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">${esc(t.badge)}</span>` : ''}
                     </button>`).join('')}
             </nav>`;
 
@@ -56,7 +56,7 @@
             <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 bg-white/95 dark:bg-slate-900/95 flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist" data-testid="tabs-mobile">
                 ${tabs.map(t => `
                     <button type="button" role="tab" data-tab="${t.id}" data-testid="mob-tab-${t.id}" class="${MOB_IDLE}">
-                        ${esc(t.mobileLabel)}${t.badge != null ? ` (${esc(t.badge)})` : ''}
+                        ${esc(t.mobileLabel)}
                     </button>`).join('')}
             </div>`;
 

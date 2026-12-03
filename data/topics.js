@@ -26,9 +26,18 @@ EP.TOPIC_REGISTRY = [
     },
     {
         id: 'passive-voice',
+        file: 'data/topics/passive-voice.js',
         icon: '🔁',
         title: 'Passive Voice',
-        description: 'Коли пасив звучить природно, а коли краще сказати активно. Трансформація речень.',
+        description: 'Коли пасив звучить природно, а коли краще сказати активно. Карта форм, «битва» схожих конструкцій, тренажер і режим «Написати самому».',
+        tags: ['Grammar', 'Passive'],
+        status: 'ready'
+    },
+    {
+        id: 'modal-verbs',
+        icon: '🎚️',
+        title: 'Modal Verbs',
+        description: 'Шкала впевненості: must, might, can\'t have — як звучати точно й ввічливо.',
         tags: ['Grammar'],
         status: 'planned'
     }

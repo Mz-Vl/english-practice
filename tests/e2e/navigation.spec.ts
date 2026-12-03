@@ -32,7 +32,8 @@ test.describe('Tab navigation', () => {
         });
     }
 
-    test('trainer tab badge shows the question count', async ({ topic, page }) => {
+    test('trainer tab badge shows the question count', async ({ topic, page, isMobile }) => {
+        test.skip(isMobile, 'The mobile tab strip has no badges: four tabs must fit on a phone screen.');
         await topic.open(TOPIC);
         const total = await page.evaluate(id => (window as any).EP.topics[id].trainer.questions.length, TOPIC);
         await expect(topic.tabButton('trainer')).toContainText(String(total));
