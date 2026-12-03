@@ -6,25 +6,8 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import vm from 'vm';
+import { ROOT, registry, topics } from '../helpers/data';
 
-const ROOT = path.resolve(__dirname, '../..');
-
-type Registry = { id: string; file?: string; status: string; title: string }[];
-
-/** Runs the data scripts in a sandbox with a minimal EP, the same way the browser does. */
-function loadData() {
-    const EP: any = { topics: {}, registerTopic: (t: any) => { EP.topics[t.id] = t; } };
-    const ctx = vm.createContext({ EP });
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/topics.js'), 'utf8'), ctx);
-    const registry: Registry = EP.TOPIC_REGISTRY;
-    for (const entry of registry.filter(e => e.status === 'ready')) {
-        vm.runInContext(fs.readFileSync(path.join(ROOT, entry.file!), 'utf8'), ctx, { filename: entry.file });
-    }
-    return { registry, topics: EP.topics as Record<string, any> };
-}
-
-const { registry, topics } = loadData();
 const KNOWN_MODULES = fs.readdirSync(path.join(ROOT, 'assets/js/modules')).map(f => path.basename(f, '.js'));
 const topicHtml = fs.readFileSync(path.join(ROOT, 'topic.html'), 'utf8');
 
@@ -78,6 +61,29 @@ for (const topic of Object.values(topics)) {
                     expect(startX, `${where}: startX within the SVG`).toBeGreaterThanOrEqual(30);
                     expect(anchorX, `${where}: anchorX within the SVG`).toBeLessThanOrEqual(770);
                     expect(startX, `${where}: start is before the anchor`).toBeLessThan(anchorX);
+                }
+            });
+        }
+
+        if (topic.overview) {
+            test('overview: unique IDs, known columns, complete cards', () => {
+                const { columns, items } = topic.overview;
+                const columnIds = columns.map((c: any) => c.id);
+                expect(duplicates(columnIds)).toEqual([]);
+                expect(items.length).toBeGreaterThan(0);
+                expect(duplicates(items.map((i: any) => i.id))).toEqual([]);
+
+                for (const it of items) {
+                    const where = `item ${it.id}`;
+                    expect(columnIds, `${where}.column`).toContain(it.column);
+                    for (const field of ['name', 'short', 'essence', 'nuance', 'exampleEn', 'exampleUa', 'exampleWhy']) {
+                        expect(it[field], `${where}.${field}`).toBeTruthy();
+                    }
+                    expect(it.formula?.length, `${where}.formula`).toBeGreaterThan(0);
+                    expect(it.markers?.length, `${where}.markers`).toBeGreaterThan(0);
+                }
+                for (const col of columns) {
+                    expect(items.some((i: any) => i.column === col.id), `column ${col.id} has items`).toBe(true);
                 }
             });
         }

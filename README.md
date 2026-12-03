@@ -8,7 +8,8 @@
 | Тема | Статус | Що всередині |
 |---|---|---|
 | Perfect & Perfect Continuous | ✅ | Карта часів на таймлайні, «Битва часів» (5 пар), тренажер (24 ситуації) |
-| Conditionals | 🔜 | — |
+| Conditionals | ✅ | Карта умов (6 типів, «умова → результат»), «Битва умов» (6 пар), тренажер (24 ситуації) |
+| Passive Voice | 🔜 | — |
 
 ## Структура проєкту
 ```
@@ -19,7 +20,8 @@ assets/
   js/core/app.js              ← ядро: EP-namespace, реєстри, тема, утиліти, шапка
   js/core/tailwind-config.js  ← конфіг Tailwind CDN
   js/modules/                 ← типи вкладок (рушій), спільні для всіх тем
-    timeline.js               ←   🗺️ візуальна карта + SVG-таймлайн
+    timeline.js               ←   🗺️ візуальна карта + SVG-таймлайн з покроковою анімацією
+    overview.js               ←   🧭 картки типів у колонках + детальний розбір (Conditionals)
     versus.js                 ←   ⚔️ порівняння пар
     trainer.js                ←   🎯 тренажер із вибором варіанта
   js/pages/                   ← логіка сторінок (home-page.js, topic-page.js)
@@ -52,6 +54,7 @@ tests/
   content/topics.spec.ts   ← перевірка даних тем без браузера (ID, індекси відповідей, ___, фільтри)
   e2e/*.spec.ts            ← сценарії в браузері: головна, навігація, карта, битва, тренажер, тема
   pages/                   ← Page Objects (HomePage, TopicPage)
+  helpers/data.ts          ← реєстр і дані тем у Node: тести будуються з даних
   fixtures.ts              ← спільні фікстури + авто-перевірка, що на сторінці немає JS-помилок
 ```
 
@@ -76,4 +79,5 @@ npm run report                        # HTML-звіт останнього за�
 - [ ] Daily mix: щоденна сесія з усіх тем + spaced repetition помилок
 - [ ] Збереження прогресу та серії днів
 - [ ] Практика мовлення: переклад з української, speaking-промпти
-- [ ] Conditionals та інші теми
+- [x] Conditionals
+- [ ] Passive Voice, Modal Verbs, Collocations, Phrasal Verbs та інші теми

@@ -1,6 +1,6 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 
-export type TabId = 'timeline' | 'versus' | 'trainer';
+export type TabId = 'timeline' | 'overview' | 'versus' | 'trainer';
 
 type Question = {
     id: number;
@@ -21,6 +21,11 @@ export class TopicPage {
     readonly cheatSheet: Locator;
     readonly timelineSteps: Locator;
     readonly replayButton: Locator;
+
+    // Overview
+    readonly overviewBadge: Locator;
+    readonly overviewEssence: Locator;
+    readonly overviewFormula: Locator;
 
     // Versus
     readonly versusTitle: Locator;
@@ -53,6 +58,10 @@ export class TopicPage {
         this.cheatSheet = page.getByTestId('cheat-sheet');
         this.timelineSteps = page.getByTestId('timeline-steps').locator('[data-step]');
         this.replayButton = page.getByRole('button', { name: /Повторити анімацію/ });
+
+        this.overviewBadge = page.getByTestId('overview-badge');
+        this.overviewEssence = page.getByTestId('overview-essence');
+        this.overviewFormula = page.getByTestId('overview-formula');
 
         this.versusTitle = page.getByTestId('versus-title');
 
@@ -104,6 +113,16 @@ export class TopicPage {
     /** Animation step states, e.g. ['done', 'active', 'pending']. */
     async stepStates(): Promise<string[]> {
         return this.timelineSteps.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.state ?? ''));
+    }
+
+    // ---------------------------------------------------------------- overview
+
+    overviewItem(id: string): Locator {
+        return this.page.getByTestId(`overview-item-${id}`);
+    }
+
+    overviewColumn(id: string): Locator {
+        return this.page.getByTestId(`overview-column-${id}`);
     }
 
     // ---------------------------------------------------------------- versus
