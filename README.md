@@ -26,7 +26,8 @@
 | Phrasal Verbs | ✅ | Карта (16 дієслів за логікою часток up / out / off / into…), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Connectors | ✅ | Карта (15 зв'язок: контраст, причина, додавання, мета), «Битва» (7 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Collocations | ✅ | Карта (16 колокацій: make / do / take·have / pay·meet·прикметники), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
-| Present & Past Tenses | 🔜 | — |
+| Present & Past Tenses | ✅ | Карта (16 вживань: Present / Past × Simple / Continuous), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
+| Inversion | 🔜 | — |
 
 ## Структура проєкту
 ```
@@ -113,4 +114,5 @@ npm run report                        # HTML-звіт останнього за�
 - [x] Phrasal Verbs
 - [x] Connectors
 - [x] Collocations
-- [ ] Present & Past Tenses, Inversion та інші теми
+- [x] Present & Past Tenses
+- [ ] Inversion та інші теми
