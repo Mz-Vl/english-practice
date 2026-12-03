@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import type { TabId } from '../pages/topic.page';
+import { plannedTopics } from '../helpers/data';
 
 const TOPIC = 'perfect-tenses';
 const TABS: TabId[] = ['timeline', 'versus', 'trainer'];
@@ -46,7 +47,7 @@ test.describe('Tab navigation', () => {
 test.describe('Invalid topic URLs', () => {
     const cases = [
         { name: 'unknown topic', url: '/topic.html?id=nope', message: /не знайдено/ },
-        { name: 'planned topic', url: '/topic.html?id=conditionals', message: /в розробці/ },
+        ...plannedTopics.slice(0, 1).map(t => ({ name: 'planned topic', url: `/topic.html?id=${t.id}`, message: /в розробці/ })),
         { name: 'missing id parameter', url: '/topic.html', message: /не обрано/ }
     ];
 
