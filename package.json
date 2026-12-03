@@ -1,0 +1,15 @@
+{
+  "name": "english-practice",
+  "private": true,
+  "description": "Особистий тренажер англійської для щоденної практики",
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed --project=desktop-chrome",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
