@@ -5,6 +5,16 @@
  *   filters: [{ id, label, match: { <question field>: <value> } }]  — "All" is added automatically
  *   questions: [{ id, type, tricky, category, context, sentence (with ___), translation,
  *                 options[], correct (index), tenseName, explanation, visualHint }]
+ *   hideFilters?: true  — hide the filter row (used by the daily mix)
+ *   restartLabel?      — text of the restart button
+ *   ordered?: true      — keep the given order instead of shuffling (the daily mix is already prioritised)
+ *
+ * Context (3rd render argument, optional):
+ *   topicId            — used for data-topic on the quiz card
+ *   onAnswer(q, ok)    — called after every answer (progress tracking)
+ *   onRestart()        — replaces the default "restart" behaviour (daily mix builds a new queue)
+ *
+ * A question may carry __topicId (daily mix mixes several topics).
  */
 (function (EP) {
     'use strict';
@@ -32,7 +42,7 @@
         const filters = [{ id: 'all', label: `Усі (${data.questions.length})` }, ...(data.filters || [])];
         return `
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-1.5" data-testid="trainer-filters">
+                <div class="${data.hideFilters ? 'hidden' : 'flex'} flex-wrap items-center gap-1.5" data-testid="trainer-filters">
                     ${filters.map(f => `
                         <button type="button" data-action="filter" data-filter="${esc(f.id)}" data-testid="filter-${esc(f.id)}" class="${FILTER_IDLE}">${esc(f.label)}</button>`).join('')}
                 </div>
@@ -110,7 +120,7 @@
                     </button>
                     <button type="button" data-action="restart" data-testid="restart"
                         class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors shadow-sm">
-                        Почати заново
+                        ${esc(data.restartLabel || 'Почати заново')}
                     </button>
                 </div>
             </div>`;
@@ -120,7 +130,7 @@
         tabLabel: '🎯 Тренажер',
         badge: data => data.questions.length,
 
-        render(container, data) {
+        render(container, data, ctx = {}) {
             container.innerHTML = template(data);
             const ref = name => container.querySelector(`[data-ref="${name}"]`);
 
@@ -131,7 +141,7 @@
                 streak: 0,
                 correct: 0,
                 answered: 0,
-                mistakeIds: [],
+                mistakes: [],
                 isAnswered: false
             };
 
@@ -142,7 +152,7 @@
             }
 
             function startSession(questions) {
-                Object.assign(state, { queue: EP.util.shuffle(questions), idx: 0, streak: 0, correct: 0, answered: 0, mistakeIds: [] });
+                Object.assign(state, { queue: data.ordered ? [...questions] : EP.util.shuffle(questions), idx: 0, streak: 0, correct: 0, answered: 0, mistakes: [] });
                 updateStats();
                 ref('summary').classList.add('hidden');
                 ref('card').classList.remove('hidden');
@@ -171,6 +181,9 @@
                 if (!q) return;
 
                 ref('feedback').classList.add('hidden');
+                // Stable hooks for progress tracking and tests (questions are shuffled).
+                ref('card').dataset.topic = q.__topicId || ctx.topicId || '';
+                ref('card').dataset.qid = String(q.id);
                 ref('progressText').textContent = `Питання ${state.idx + 1} з ${state.queue.length}`;
                 ref('category').textContent = q.category;
                 ref('progressBar').style.width = `${Math.max(5, (state.idx / state.queue.length) * 100)}%`;
@@ -213,9 +226,10 @@
                     state.streak++;
                 } else {
                     state.streak = 0;
-                    if (!state.mistakeIds.includes(q.id)) state.mistakeIds.push(q.id);
+                    if (!state.mistakes.includes(q)) state.mistakes.push(q);
                 }
                 updateStats();
+                if (typeof ctx.onAnswer === 'function') ctx.onAnswer(q, isCorrect);
 
                 const fb = ref('feedback');
                 fb.className = isCorrect ? FB_OK : FB_BAD;
@@ -242,8 +256,8 @@
                 ref('sumCorrect').textContent = state.correct;
                 ref('sumWrong').textContent = state.answered - state.correct;
                 ref('sumPercent').textContent = `${acc}%`;
-                ref('retryBtn').classList.toggle('hidden', state.mistakeIds.length === 0);
-                ref('mistakesCount').textContent = state.mistakeIds.length;
+                ref('retryBtn').classList.toggle('hidden', state.mistakes.length === 0);
+                ref('mistakesCount').textContent = state.mistakes.length;
             }
 
             container.addEventListener('click', e => {
@@ -254,11 +268,14 @@
                     case 'answer': answer(Number(el.dataset.index)); break;
                     case 'next': next(); break;
                     case 'retry-mistakes': {
-                        const ids = [...state.mistakeIds];
-                        startSession(data.questions.filter(q => ids.includes(q.id)));
+                        // Keep question objects, not ids: ids repeat across topics in the daily mix.
+                        startSession([...state.mistakes]);
                         break;
                     }
-                    case 'restart': setFilter(state.filter); break;
+                    case 'restart':
+                        if (typeof ctx.onRestart === 'function') ctx.onRestart();
+                        else setFilter(state.filter);
+                        break;
                 }
             });
 

@@ -148,20 +148,24 @@ export class TopicPage {
         return { current: Number(match[1]), total: Number(match[2]) };
     }
 
-    /** Finds the current question in the topic data (questions are shuffled, so we match by context). */
-    async currentQuestion(topicId: string): Promise<Question> {
-        const context = (await this.quizContext.textContent()) ?? '';
-        const question = await this.page.evaluate(([id, ctx]) => {
+    /**
+     * The current question from the topic data. The quiz card carries its topic and question id
+     * (questions are shuffled, and the daily mix mixes topics).
+     */
+    async currentQuestion(): Promise<Question & { topicId: string }> {
+        const topicId = (await this.quizCard.getAttribute('data-topic')) ?? '';
+        const qid = Number(await this.quizCard.getAttribute('data-qid'));
+        const question = await this.page.evaluate(([id, qid]) => {
             const topic = (window as any).EP.topics[id];
-            return topic.trainer.questions.find((q: any) => q.context === ctx);
-        }, [topicId, context] as const);
-        if (!question) throw new Error(`Question with context "${context}" not found in topic data`);
-        return question;
+            return topic && topic.trainer.questions.find((q: any) => q.id === qid);
+        }, [topicId, qid] as const);
+        if (!question) throw new Error(`Question ${topicId}:${qid} not found in topic data`);
+        return { ...question, topicId };
     }
 
     /** Answers the current question correctly or incorrectly. Returns the question. */
-    async answer(topicId: string, correctly: boolean): Promise<Question> {
-        const q = await this.currentQuestion(topicId);
+    async answer(correctly: boolean): Promise<Question & { topicId: string }> {
+        const q = await this.currentQuestion();
         const index = correctly ? q.correct : (q.correct + 1) % q.options.length;
         await this.option(index).click();
         await expect(this.feedback).toBeVisible();

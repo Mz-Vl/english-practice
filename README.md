@@ -4,6 +4,16 @@
 
 🌐 **Сайт:** https://mz-vl.github.io/english-practice/
 
+## 🔥 Щоденна практика
+`daily.html` — 12 питань з усіх тем за один підхід (5–7 хвилин):
+1. спершу питання, які **пора повторити** (spaced repetition, «коробки Лейтнера»): правильна відповідь відсуває наступне повторення на 1 → 1 → 3 → 7 → 14 → 30 днів, помилка повертає питання на завтра;
+2. потім **нові** питання, по черзі з кожної теми;
+3. якщо все повторено — ті, чиє повторення найближче.
+
+Ціль — **10 відповідей на день**; дні з виконаною ціллю складаються в **серію**. Відповіді в тренажері кожної теми теж зараховуються. Питання вважається **засвоєним**, коли інтервал повторення ≥ 7 днів.
+
+Прогрес зберігається в `localStorage` цього браузера. Для перенесення на інший пристрій — «💾 Прогрес і резервна копія» → експорт/імпорт JSON.
+
 ## Теми
 | Тема | Статус | Що всередині |
 |---|---|---|
@@ -13,18 +23,20 @@
 
 ## Структура проєкту
 ```
-index.html                    ← головна: список тем
+index.html                    ← головна: картка щоденної практики + список тем із прогресом
+daily.html                    ← щоденна практика (daily mix)
 topic.html                    ← сторінка теми: topic.html?id=<id>#<вкладка>
 assets/
   css/app.css                 ← власні стилі (анімації, резерв для .hidden)
   js/core/app.js              ← ядро: EP-namespace, реєстри, тема, утиліти, шапка
+  js/core/progress.js         ← прогрес: spaced repetition, серія, черга daily mix, localStorage
   js/core/tailwind-config.js  ← конфіг Tailwind CDN
   js/modules/                 ← типи вкладок (рушій), спільні для всіх тем
     timeline.js               ←   🗺️ візуальна карта + SVG-таймлайн з покроковою анімацією
     overview.js               ←   🧭 картки типів у колонках + детальний розбір (Conditionals)
     versus.js                 ←   ⚔️ порівняння пар
     trainer.js                ←   🎯 тренажер із вибором варіанта
-  js/pages/                   ← логіка сторінок (home-page.js, topic-page.js)
+  js/pages/                   ← логіка сторінок (home-page.js, topic-page.js, daily-page.js)
 data/
   topics.js                   ← реєстр тем (що показувати на головній)
   topics/<id>.js              ← КОНТЕНТ теми (тільки дані, без логіки)
@@ -52,13 +64,16 @@ Playwright, TypeScript, патерн Page Object. Запускаються в Gi
 ```
 tests/
   content/topics.spec.ts   ← перевірка даних тем без браузера (ID, індекси відповідей, ___, фільтри)
-  e2e/*.spec.ts            ← сценарії в браузері: головна, навігація, карта, битва, тренажер, тема
-  pages/                   ← Page Objects (HomePage, TopicPage)
+  unit/progress.spec.ts    ← логіка прогресу в Node: інтервали, серія, черга, імпорт/експорт
+  e2e/*.spec.ts            ← сценарії в браузері: головна, навігація, карта, битва, тренажер, тема, daily mix
+  pages/                   ← Page Objects (HomePage, TopicPage, DailyPage)
   helpers/data.ts          ← реєстр і дані тем у Node: тести будуються з даних
   fixtures.ts              ← спільні фікстури + авто-перевірка, що на сторінці немає JS-помилок
 ```
 
-Проєкти: `content`, `desktop-chrome`, `mobile-chrome` (Pixel 7).
+Проєкти: `content`, `unit`, `desktop-chrome`, `mobile-chrome` (Pixel 7).
+
+Тести daily mix фіксують «сьогодні» через `page.clock.setFixedTime`, тож дати повторень і серії детерміновані.
 
 ```bash
 npm install
@@ -76,8 +91,8 @@ npm run report                        # HTML-звіт останнього за�
 ## Плани
 - [x] Рефакторинг у структуру «рушій + теми»
 - [x] Playwright-тести + GitHub Actions
-- [ ] Daily mix: щоденна сесія з усіх тем + spaced repetition помилок
-- [ ] Збереження прогресу та серії днів
+- [x] Daily mix: щоденна сесія з усіх тем + spaced repetition помилок
+- [x] Збереження прогресу та серії днів
 - [ ] Практика мовлення: переклад з української, speaking-промпти
 - [x] Conditionals
 - [ ] Passive Voice, Modal Verbs, Collocations, Phrasal Verbs та інші теми
