@@ -98,6 +98,8 @@
          * @param cards  { [key]: card }
          * Order of priority: due reviews (weakest first) → new cards (round-robin across topics)
          * → extra practice (cards whose review is closest).
+         * The round-robin starts with the topics you have started least, so that with more topics
+         * than DAILY_SIZE the last topics in the registry are not left out of every portion.
          */
         buildDailyQueue(items, cards, today, size = DAILY_SIZE) {
             const due = items
@@ -109,8 +111,13 @@
                 if (!byTopic.has(it.topicId)) byTopic.set(it.topicId, []);
                 byTopic.get(it.topicId).push(it);
             });
+            const started = new Map();
+            items.filter(it => cards[it.key]).forEach(it => started.set(it.topicId, (started.get(it.topicId) || 0) + 1));
+            // Array.prototype.sort is stable: topics with equal progress keep registry order.
+            const lists = [...byTopic.entries()]
+                .sort(([a], [b]) => (started.get(a) || 0) - (started.get(b) || 0))
+                .map(([, list]) => list);
             const fresh = [];
-            const lists = [...byTopic.values()];
             for (let i = 0; lists.some(l => i < l.length); i++) {
                 lists.forEach(l => { if (i < l.length) fresh.push(l[i]); });
             }

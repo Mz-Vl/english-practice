@@ -36,6 +36,35 @@
                   class="${base} border-dashed border-slate-300 dark:border-slate-700 opacity-70">${inner}</div>`;
     }
 
+    /**
+     * Splits the registry into EP.TOPIC_GROUPS sections (in group order).
+     * Topics without a known group go to a trailing "Інше" section, so a typo never hides a topic.
+     */
+    function groupTopics(registry, groups) {
+        const known = new Set(groups.map(g => g.id));
+        const sections = groups
+            .map(g => ({ ...g, topics: registry.filter(t => t.group === g.id) }))
+            .filter(g => g.topics.length);
+        const rest = registry.filter(t => !known.has(t.group));
+        if (rest.length) sections.push({ id: 'other', icon: '📚', title: 'Інше', description: '', topics: rest });
+        return sections;
+    }
+
+    function section(g) {
+        const ready = g.topics.filter(t => t.status === 'ready').length;
+        return `
+            <section data-testid="topic-group-${esc(g.id)}" aria-labelledby="group-title-${esc(g.id)}" class="space-y-4">
+                <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                    <div>
+                        <h3 id="group-title-${esc(g.id)}" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${esc(g.icon || '')} ${esc(g.title)}</h3>
+                        ${g.description ? `<p class="text-sm text-slate-500 dark:text-slate-400">${esc(g.description)}</p>` : ''}
+                    </div>
+                    <span data-testid="topic-group-count" class="text-xs font-semibold text-slate-400 dark:text-slate-500">${ready} ${plural(ready, ['тема', 'теми', 'тем'])}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${g.topics.map(card).join('')}</div>
+            </section>`;
+    }
+
     function dailyCard(s) {
         const pct = Math.min(100, Math.round((s.todayAnswered / s.goal) * 100));
         const done = s.todayAnswered >= s.goal;
@@ -97,7 +126,8 @@
             subtitle: 'Щоденна практика граматики для живого спілкування'
         });
 
-        document.getElementById('topic-list').innerHTML = (EP.TOPIC_REGISTRY || []).map(card).join('');
+        document.getElementById('topic-list').innerHTML =
+            groupTopics(EP.TOPIC_REGISTRY || [], EP.TOPIC_GROUPS || []).map(section).join('');
         renderProgress().catch(err => console.warn('Progress is unavailable:', err));
         // Coming back via the browser's back button may restore a cached page: refresh the numbers.
         window.addEventListener('pageshow', e => { if (e.persisted) renderProgress(); });

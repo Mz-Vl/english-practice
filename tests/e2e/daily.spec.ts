@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Daily mix', () => {
-    test('a fresh start mixes new questions from every ready topic', async ({ daily, topic }) => {
+    test('a fresh start mixes new questions from different topics', async ({ daily, topic }) => {
         await daily.open();
 
         await expect(daily.today).toHaveText(`0 / ${GOAL}`);
@@ -24,15 +24,17 @@ test.describe('Daily mix', () => {
         await expect(daily.due).toHaveText('0');
         await expect(topic.quizProgress).toHaveText(`Питання 1 з ${DAILY_SIZE}`);
 
-        const seen = new Set<string>();
-        for (let i = 0; i < readyTopics.length; i++) {
+        // One question per topic until the portion is full (topics started least come first).
+        const expected = readyTopics.slice(0, DAILY_SIZE).map(t => t.id);
+        const seen: string[] = [];
+        for (let i = 0; i < expected.length; i++) {
             const q = await topic.answer(true);
-            seen.add(q.topicId);
+            seen.push(q.topicId);
             // The category shows which topic the question comes from.
             await expect(topic.quizCard).toContainText(topics[q.topicId].title);
             await topic.nextButton.click();
         }
-        expect([...seen].sort()).toEqual(readyTopics.map(t => t.id).sort());
+        expect(seen).toEqual(expected);
     });
 
     test('answers are saved and survive a reload', async ({ daily, topic, page }) => {
