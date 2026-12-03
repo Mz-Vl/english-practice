@@ -84,6 +84,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Collocations',
         description: 'Слова, які «дружать»: make a decision, do research, take a break, heavy traffic.',
         tags: ['Vocabulary'],
+        status: 'ready',
+        file: 'data/topics/collocations.js'
+    },
+    {
+        id: 'present-past',
+        icon: '⏱️',
+        title: 'Present & Past Tenses',
+        description: 'Simple vs Continuous у теперішньому й минулому: I work / I\'m working, I did / I was doing.',
+        tags: ['Grammar', 'Tenses'],
         status: 'planned'
     }
 ];
