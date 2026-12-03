@@ -66,6 +66,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Phrasal Verbs',
         description: 'Найуживаніші фразові дієслова для роботи й життя: figure out, set up, run into, put off.',
         tags: ['Vocabulary'],
+        status: 'ready',
+        file: 'data/topics/phrasal-verbs.js'
+    },
+    {
+        id: 'connectors',
+        icon: '🔗',
+        title: 'Connectors',
+        description: 'Слова-зв\'язки для логічного мовлення: however, therefore, although, despite, in addition.',
+        tags: ['Writing'],
         status: 'planned'
     }
 ];
