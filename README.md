@@ -28,7 +28,8 @@
 | Collocations | ✅ | Карта (16 колокацій: make / do / take·have / pay·meet·прикметники), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Present & Past Tenses | ✅ | Карта (16 вживань: Present / Past × Simple / Continuous), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Inversion | ✅ | Карта (14 моделей: Never / Not only / Only when / Had I / So do I…), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
-| Reported Speech | 🔜 | — |
+| Reported Speech | ✅ | Карта (14 правил: зсув часів, питання, прохання, say / tell і слова часу), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
+| Future Forms | 🔜 | — |
 
 ## Структура проєкту
 ```
@@ -117,4 +118,5 @@ npm run report                        # HTML-звіт останнього за�
 - [x] Collocations
 - [x] Present & Past Tenses
 - [x] Inversion
-- [ ] Reported Speech та інші теми
+- [x] Reported Speech
+- [ ] Future Forms та інші теми
