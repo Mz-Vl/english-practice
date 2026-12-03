@@ -109,7 +109,7 @@
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
                     <span data-ref="progressText" data-testid="write-progress"></span>
                     <span class="flex items-center gap-3">
-                        <span data-ref="category" class="text-indigo-600 dark:text-indigo-400"></span>
+                        <span data-ref="category" data-testid="write-category" class="text-indigo-600 dark:text-indigo-400"></span>
                         <span class="text-emerald-600 dark:text-emerald-400">✓ <span data-ref="score" data-testid="write-score">0</span></span>
                     </span>
                 </div>
@@ -210,7 +210,8 @@
                 ref('card').dataset.qid = t.id;
                 ref('progressText').textContent = `Завдання ${state.idx + 1} з ${state.queue.length}`;
                 ref('progressBar').style.width = `${Math.max(5, (state.idx / state.queue.length) * 100)}%`;
-                ref('category').textContent = t.category;
+                // The category often names the answer ("avoid + -ing"): it appears with the hint or after checking.
+                ref('category').textContent = '';
                 ref('score').textContent = String(state.correct);
                 ref('context').textContent = t.context;
                 ref('active').classList.toggle('hidden', !t.active);
@@ -246,6 +247,7 @@
                 ref('checkBtn').disabled = true;
                 ref('hintBtn').disabled = true;
                 ref('score').textContent = String(state.correct);
+                ref('category').textContent = t.category;
                 ref('sentence').innerHTML = sentenceHtml(t, result.answer);
 
                 const fb = ref('feedback');
@@ -289,6 +291,7 @@
                     case 'hint': {
                         const t = state.queue[state.idx];
                         ref('hint').textContent = `💡 ${t.hint}`;
+                        ref('category').textContent = t.category;
                         ref('hint').classList.remove('hidden');
                         ref('input').focus();
                         break;
