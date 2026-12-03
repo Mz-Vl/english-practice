@@ -1,0 +1,31 @@
+/* Додаткові стилі для плавних переходів та кастомного скролбару */
+body {
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.timeline-transition {
+    transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Приховування скролбару для горизонтальних табів на мобільних */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+@keyframes popIn {
+    0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop {
+    animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-pop, .animate-ping, .animate-flow { animation: none !important; }
+}
+/* Резерв на випадок, якщо Tailwind CDN не завантажився: вкладки та панелі все одно ховаються.
+   :where() дає нульову специфічність, тож адаптивні класи Tailwind (md:flex, dark:block)
+   завжди мають пріоритет, незалежно від порядку підключення стилів. */
+:where(.hidden) {
+    display: none;
+}
