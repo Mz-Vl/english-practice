@@ -102,6 +102,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Inversion',
         description: 'Інверсія для емоційних і формальних речень: Never have I seen…, Not only… but also…, Had I known….',
         tags: ['Grammar', 'Advanced'],
+        status: 'ready',
+        file: 'data/topics/inversion.js'
+    },
+    {
+        id: 'reported-speech',
+        icon: '💬',
+        title: 'Reported Speech',
+        description: 'Як переказати чужі слова: He said he was busy, She asked if I could help, They told me to wait.',
+        tags: ['Grammar'],
         status: 'planned'
     }
 ];
