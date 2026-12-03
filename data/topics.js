@@ -111,6 +111,15 @@ EP.TOPIC_REGISTRY = [
         title: 'Reported Speech',
         description: 'Як переказати чужі слова: He said he was busy, She asked if I could help, They told me to wait.',
         tags: ['Grammar'],
+        status: 'ready',
+        file: 'data/topics/reported-speech.js'
+    },
+    {
+        id: 'future-forms',
+        icon: '🔮',
+        title: 'Future Forms',
+        description: 'Як говорити про майбутнє: will, be going to, Present Continuous і Present Simple для розкладу.',
+        tags: ['Grammar', 'Tenses'],
         status: 'planned'
     }
 ];
