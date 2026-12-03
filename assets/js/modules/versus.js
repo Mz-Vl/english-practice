@@ -1,0 +1,100 @@
+/**
+ * Модуль «Битва»: порівняння двох схожих конструкцій пліч-о-пліч.
+ *
+ * Дані (topic.versus):
+ *   title, description
+ *   pairs: [{ id, title, subtitle, leftName, leftTag, leftRule, leftExample (HTML), leftUa,
+ *             rightName, rightTag, rightRule, rightExample (HTML), rightUa, lifehack }]
+ */
+(function (EP) {
+    'use strict';
+
+    const esc = EP.util.escape;
+
+    const BTN_ACTIVE = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all bg-indigo-600 border-indigo-600 text-white shadow-sm';
+    const BTN_IDLE = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400';
+
+    function side(name, tag, rule, example, ua, isRight) {
+        const box = isRight
+            ? 'bg-indigo-50/40 dark:bg-indigo-950/25 border-indigo-200/80 dark:border-indigo-900/60'
+            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80';
+        const tagCls = isRight
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+            : 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300';
+        const exBox = isRight
+            ? 'border-indigo-200/60 dark:border-indigo-800/50'
+            : 'border-slate-200/70 dark:border-slate-700/70';
+        return `
+            <div class="p-5 rounded-2xl border ${box} flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-extrabold text-base text-slate-900 dark:text-white">${esc(name)}</span>
+                        <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${tagCls}">${esc(tag)}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(rule)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border ${exBox} space-y-1.5">
+                    <p class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${example}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${esc(ua)}</p>
+                </div>
+            </div>`;
+    }
+
+    function pairCard(p) {
+        return `
+            <div class="animate-pop space-y-6">
+                <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white" data-testid="versus-title">${esc(p.title)}</h3>
+                    <p class="text-sm text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">${esc(p.subtitle)}</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 relative">
+                    ${side(p.leftName, p.leftTag, p.leftRule, p.leftExample, p.leftUa, false)}
+                    ${side(p.rightName, p.rightTag, p.rightRule, p.rightExample, p.rightUa, true)}
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 flex items-start gap-3">
+                    <span class="text-xl leading-none">🧠</span>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-0.5">Швидкий тест у голові:</div>
+                        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${esc(p.lifehack)}</p>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    EP.registerModule('versus', {
+        tabLabel: '⚔️ Порівняння',
+
+        render(container, data) {
+            container.innerHTML = `
+                <div class="max-w-2xl">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">${esc(data.title)}</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${esc(data.description)}</p>
+                </div>
+                <div class="flex flex-wrap gap-2" data-testid="versus-selector">
+                    ${data.pairs.map(p => `
+                        <button type="button" data-action="select" data-id="${esc(p.id)}" data-testid="versus-btn-${esc(p.id)}" class="${BTN_IDLE}">${esc(p.title)}</button>`).join('')}
+                </div>
+                <div data-ref="card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>`;
+
+            const card = container.querySelector('[data-ref="card"]');
+
+            function select(id) {
+                const pair = data.pairs.find(p => p.id === id);
+                if (!pair) return;
+                container.querySelectorAll('[data-action="select"]').forEach(btn => {
+                    const active = btn.dataset.id === id;
+                    btn.className = active ? BTN_ACTIVE : BTN_IDLE;
+                    btn.setAttribute('aria-pressed', String(active));
+                });
+                card.innerHTML = pairCard(pair);
+            }
+
+            container.addEventListener('click', e => {
+                const el = e.target.closest('[data-action="select"]');
+                if (el && container.contains(el)) select(el.dataset.id);
+            });
+
+            select(data.pairs[0].id);
+        }
+    });
+})(window.EP);
