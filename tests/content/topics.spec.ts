@@ -1,0 +1,136 @@
+/**
+ * Topic CONTENT validation without a browser.
+ * Catches mistakes that are easy to make when adding questions or topics by hand:
+ * duplicate IDs, an out-of-range answer index, a missing ___ blank, etc.
+ */
+import { test, expect } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import vm from 'vm';
+
+const ROOT = path.resolve(__dirname, '../..');
+
+type Registry = { id: string; file?: string; status: string; title: string }[];
+
+/** Runs the data scripts in a sandbox with a minimal EP, the same way the browser does. */
+function loadData() {
+    const EP: any = { topics: {}, registerTopic: (t: any) => { EP.topics[t.id] = t; } };
+    const ctx = vm.createContext({ EP });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/topics.js'), 'utf8'), ctx);
+    const registry: Registry = EP.TOPIC_REGISTRY;
+    for (const entry of registry.filter(e => e.status === 'ready')) {
+        vm.runInContext(fs.readFileSync(path.join(ROOT, entry.file!), 'utf8'), ctx, { filename: entry.file });
+    }
+    return { registry, topics: EP.topics as Record<string, any> };
+}
+
+const { registry, topics } = loadData();
+const KNOWN_MODULES = fs.readdirSync(path.join(ROOT, 'assets/js/modules')).map(f => path.basename(f, '.js'));
+const topicHtml = fs.readFileSync(path.join(ROOT, 'topic.html'), 'utf8');
+
+function duplicates<T>(values: T[]): T[] {
+    return [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
+}
+
+test.describe('Topic registry', () => {
+    test('topic IDs are unique and statuses are valid', () => {
+        expect(duplicates(registry.map(t => t.id))).toEqual([]);
+        for (const t of registry) {
+            expect(['ready', 'planned'], `status of ${t.id}`).toContain(t.status);
+        }
+    });
+
+    test('every ready topic has a file that registers a topic with the same ID', () => {
+        for (const entry of registry.filter(e => e.status === 'ready')) {
+            expect(entry.file, `file for ${entry.id}`).toBeTruthy();
+            expect(fs.existsSync(path.join(ROOT, entry.file!)), `${entry.file} exists`).toBe(true);
+            expect(topics[entry.id], `${entry.file} calls EP.registerTopic({ id: '${entry.id}' })`).toBeDefined();
+        }
+    });
+
+    test('every module used by a topic exists and is included in topic.html', () => {
+        for (const topic of Object.values(topics)) {
+            for (const mod of topic.modules) {
+                expect(KNOWN_MODULES, `module "${mod}" (topic ${topic.id})`).toContain(mod);
+                expect(topicHtml, `topic.html includes modules/${mod}.js`).toContain(`assets/js/modules/${mod}.js`);
+                expect(topic[mod], `topic ${topic.id} has data for module "${mod}"`).toBeDefined();
+            }
+        }
+    });
+});
+
+for (const topic of Object.values(topics)) {
+    test.describe(`Topic "${topic.id}"`, () => {
+        if (topic.timeline) {
+            test('timeline: unique IDs, valid categories and coordinates', () => {
+                const items = topic.timeline.items;
+                expect(items.length).toBeGreaterThan(0);
+                expect(duplicates(items.map((t: any) => t.id))).toEqual([]);
+
+                for (const t of items) {
+                    const where = `tense ${t.id}`;
+                    expect(['perfect', 'continuous'], where).toContain(t.category);
+                    for (const field of ['name', 'essence', 'formula', 'exampleEn', 'exampleUa', 'exampleWhy']) {
+                        expect(t[field], `${where}.${field}`).toBeTruthy();
+                    }
+                    expect(Array.isArray(t.markers) && t.markers.length > 0, `${where}.markers`).toBe(true);
+                    const { startX, anchorX } = t.timeline;
+                    expect(startX, `${where}: startX within the SVG`).toBeGreaterThanOrEqual(30);
+                    expect(anchorX, `${where}: anchorX within the SVG`).toBeLessThanOrEqual(770);
+                    expect(startX, `${where}: start is before the anchor`).toBeLessThan(anchorX);
+                }
+            });
+        }
+
+        if (topic.versus) {
+            test('versus: unique IDs and both sides filled in', () => {
+                const pairs = topic.versus.pairs;
+                expect(pairs.length).toBeGreaterThan(0);
+                expect(duplicates(pairs.map((p: any) => p.id))).toEqual([]);
+                for (const p of pairs) {
+                    for (const side of ['left', 'right']) {
+                        for (const field of ['Name', 'Rule', 'Example', 'Ua']) {
+                            expect(p[side + field], `pair ${p.id}.${side}${field}`).toBeTruthy();
+                        }
+                    }
+                    expect(p.lifehack, `pair ${p.id}.lifehack`).toBeTruthy();
+                }
+            });
+        }
+
+        if (topic.trainer) {
+            const questions = topic.trainer.questions;
+
+            test('trainer: unique question IDs and unique contexts', () => {
+                expect(questions.length).toBeGreaterThan(0);
+                expect(duplicates(questions.map((q: any) => q.id))).toEqual([]);
+                // The context is used as the question fingerprint in e2e tests.
+                expect(duplicates(questions.map((q: any) => q.context))).toEqual([]);
+            });
+
+            test('trainer: every question is well-formed', () => {
+                for (const q of questions) {
+                    const where = `question #${q.id}`;
+                    expect(q.sentence.split('___').length - 1, `${where}: exactly one ___ blank`).toBe(1);
+                    expect(q.options.length, `${where}: 2–6 options`).toBeGreaterThanOrEqual(2);
+                    expect(q.options.length, `${where}: 2–6 options`).toBeLessThanOrEqual(6);
+                    expect(duplicates(q.options), `${where}: options are unique`).toEqual([]);
+                    expect(Number.isInteger(q.correct), `${where}: correct is an integer`).toBe(true);
+                    expect(q.correct, `${where}: correct answer index is in range`).toBeGreaterThanOrEqual(0);
+                    expect(q.correct, `${where}: correct answer index is in range`).toBeLessThan(q.options.length);
+                    for (const field of ['context', 'translation', 'explanation', 'tenseName', 'category']) {
+                        expect(q[field], `${where}.${field}`).toBeTruthy();
+                    }
+                }
+            });
+
+            test('trainer: every filter matches at least one question', () => {
+                for (const f of topic.trainer.filters || []) {
+                    const count = questions.filter((q: any) =>
+                        Object.entries(f.match).every(([k, v]) => q[k] === v)).length;
+                    expect(count, `filter "${f.id}"`).toBeGreaterThan(0);
+                }
+            });
+        }
+    });
+}

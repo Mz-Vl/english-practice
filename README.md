@@ -40,14 +40,39 @@ data/
 Якщо темі потрібен новий тип вкладки (наприклад, «переклад з української»), створи модуль у `assets/js/modules/`, зареєструй його через `EP.registerModule('<id>', { tabLabel, render(container, data) })` і підключи скрипт у `topic.html`.
 
 ## Локальний запуск
-Збірка не потрібна: відкрий `index.html` у браузері (працює навіть через `file://`).
+Збірка не потрібна: відкрий `index.html` у браузері (працює навіть через `file://`) або запусти `npm run serve` → http://localhost:4173
 
-## Для автотестів
+## Тести
+[![Tests](https://github.com/Mz-Vl/english-practice/actions/workflows/tests.yml/badge.svg)](https://github.com/Mz-Vl/english-practice/actions/workflows/tests.yml)
+
+Playwright, TypeScript, патерн Page Object. Запускаються в GitHub Actions на кожен PR і push у `main`.
+
+```
+tests/
+  content/topics.spec.ts   ← перевірка даних тем без браузера (ID, індекси відповідей, ___, фільтри)
+  e2e/*.spec.ts            ← сценарії в браузері: головна, навігація, карта, битва, тренажер, тема
+  pages/                   ← Page Objects (HomePage, TopicPage)
+  fixtures.ts              ← спільні фікстури + авто-перевірка, що на сторінці немає JS-помилок
+```
+
+Проєкти: `content`, `desktop-chrome`, `mobile-chrome` (Pixel 7).
+
+```bash
+npm install
+npx playwright install chromium
+npm test                              # усі тести
+npx playwright test --project=content # тільки перевірка даних (секунда)
+npm run test:ui                       # інтерактивний режим
+npm run report                        # HTML-звіт останнього запуску
+```
+
 Ключові елементи мають атрибути `data-testid` (`tab-trainer`, `option-0`, `quiz-summary`, …), а вкладки адресуються через хеш (`#trainer`).
+
+Без інтернету (CDN Tailwind недоступний) можна підставити локально зібраний CSS: `TAILWIND_CSS_FILE=/path/to/tailwind.css npm test`.
 
 ## Плани
 - [x] Рефакторинг у структуру «рушій + теми»
-- [ ] Playwright-тести + GitHub Actions
+- [x] Playwright-тести + GitHub Actions
 - [ ] Daily mix: щоденна сесія з усіх тем + spaced repetition помилок
 - [ ] Збереження прогресу та серії днів
 - [ ] Практика мовлення: переклад з української, speaking-промпти
