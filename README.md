@@ -29,7 +29,7 @@
 | Present & Past Tenses | ✅ | Карта (16 вживань: Present / Past × Simple / Continuous), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Inversion | ✅ | Карта (14 моделей: Never / Not only / Only when / Had I / So do I…), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Reported Speech | ✅ | Карта (14 правил: зсув часів, питання, прохання, say / tell і слова часу), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
-| Future Forms | 🔜 | — |
+| Future Forms | ✅ | Карта (14 форм: will / going to / теперішні для майбутнього / will be doing, will have done), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 
 ## Структура проєкту
 ```
@@ -119,4 +119,5 @@ npm run report                        # HTML-звіт останнього за�
 - [x] Present & Past Tenses
 - [x] Inversion
 - [x] Reported Speech
-- [ ] Future Forms та інші теми
+- [x] Future Forms
+- [ ] Інші теми

@@ -120,6 +120,7 @@ EP.TOPIC_REGISTRY = [
         title: 'Future Forms',
         description: 'Як говорити про майбутнє: will, be going to, Present Continuous і Present Simple для розкладу.',
         tags: ['Grammar', 'Tenses'],
-        status: 'planned'
+        status: 'ready',
+        file: 'data/topics/future-forms.js'
     }
 ];
