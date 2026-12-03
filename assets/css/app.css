@@ -20,8 +20,24 @@ body {
 .animate-pop {
     animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+/* Memory visuals (assets/js/core/visuals.js) */
+@keyframes epGrow {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+.ep-grow {
+    transform-origin: left center;
+    animation: epGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes epPop {
+    0% { opacity: 0; transform: scale(0.6); }
+    100% { opacity: 1; transform: scale(1); }
+}
+.ep-pop {
+    animation: epPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
-    .animate-pop, .animate-ping, .animate-flow { animation: none !important; }
+    .animate-pop, .animate-ping, .animate-flow, .ep-grow, .ep-pop { animation: none !important; }
 }
 /* Fallback in case the Tailwind CDN fails to load: tabs and panels still hide.
    :where() has zero specificity, so responsive Tailwind classes (md:flex, dark:block)

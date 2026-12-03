@@ -25,3 +25,18 @@ function load() {
 export const { registry, groups, topics } = load();
 export const readyTopics = registry.filter(t => t.status === 'ready');
 export const plannedTopics = registry.filter(t => t.status === 'planned');
+
+/** Every memory visual of a topic, with a human-readable location for failure messages. */
+export function visualsOf(topic: any): { where: string; spec: any }[] {
+    const out: { where: string; spec: any }[] = [];
+    const add = (where: string, v: any) => {
+        if (!v) return;
+        (Array.isArray(v) ? v : [v]).forEach((spec, i) => out.push({ where: `${where}[${i}]`, spec }));
+    };
+    if (topic.overview) {
+        add('overview.intro.visual', topic.overview.intro.visual);
+        topic.overview.items.forEach((it: any) => add(`item ${it.id}.visual`, it.visual));
+    }
+    if (topic.versus) topic.versus.pairs.forEach((p: any) => add(`pair ${p.id}.visual`, p.visual));
+    return out;
+}

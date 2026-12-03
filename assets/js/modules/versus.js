@@ -4,7 +4,8 @@
  * Data (topic.versus):
  *   title, description
  *   pairs: [{ id, title, subtitle, leftName, leftTag, leftRule, leftExample (HTML), leftUa,
- *             rightName, rightTag, rightRule, rightExample (HTML), rightUa, lifehack }]
+ *             rightName, rightTag, rightRule, rightExample (HTML), rightUa, lifehack,
+ *             visual? }]   — a memory picture, see assets/js/core/visuals.js
  */
 (function (EP) {
     'use strict';
@@ -51,6 +52,7 @@
                     ${side(p.leftName, p.leftTag, p.leftRule, p.leftExample, p.leftUa, false)}
                     ${side(p.rightName, p.rightTag, p.rightRule, p.rightExample, p.rightUa, true)}
                 </div>
+                ${p.visual ? `<div data-ref="pair-visual" data-testid="versus-visual" class="grid gap-3 ${Array.isArray(p.visual) && p.visual.length > 1 ? 'md:grid-cols-2' : ''}">${EP.visuals.render(p.visual)}</div>` : ''}
                 <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 flex items-start gap-3">
                     <span class="text-xl leading-none">🧠</span>
                     <div>
@@ -87,6 +89,7 @@
                     btn.setAttribute('aria-pressed', String(active));
                 });
                 card.innerHTML = pairCard(pair);
+                EP.visuals.mount(card.querySelector('[data-ref="pair-visual"]'), pair.visual);
             }
 
             container.addEventListener('click', e => {
