@@ -11,7 +11,7 @@
  */
 EP.TOPIC_GROUPS = [
     { id: 'tenses', icon: '⏳', title: 'Часи', description: 'Теперішнє, минуле й майбутнє: коли який час звучить природно.' },
-    { id: 'structures', icon: '🏗️', title: 'Конструкції речення', description: 'Умови, пасив, переказ чужих слів, інверсія та doing / to do.' },
+    { id: 'structures', icon: '🏗️', title: 'Конструкції речення', description: 'Умови, пасив, переказ чужих слів, інверсія, doing / to do і who / which.' },
     { id: 'small-words', icon: '🎯', title: 'Маленькі слова — великі помилки', description: 'Модальні дієслова, артиклі й прийменники.' },
     { id: 'vocabulary', icon: '🧠', title: 'Лексика й зв\'язність', description: 'Фразові дієслова, колокації та зв\'язки, щоб звучати природно й логічно.' }
 ];
@@ -103,9 +103,19 @@ EP.TOPIC_REGISTRY = [
     {
         id: 'relative-clauses',
         group: 'structures',
+        file: 'data/topics/relative-clauses.js',
         icon: '🪢',
         title: 'Relative Clauses',
         description: 'who, which, that, whose і where: як з\'єднати два речення в одне — the bug that we found, the tester who…',
+        tags: ['Grammar'],
+        status: 'ready'
+    },
+    {
+        id: 'questions',
+        group: 'structures',
+        icon: '❓',
+        title: 'Questions & Word Order',
+        description: 'Питання без помилок: Do you know where he is?, Who called you?, question tags — It works, doesn\'t it?',
         tags: ['Grammar'],
         status: 'planned'
     },
