@@ -138,5 +138,34 @@ for (const topic of Object.values(topics)) {
                 }
             });
         }
+
+        if (topic.write) {
+            const tasks = topic.write.tasks;
+
+            test('write: unique string IDs that do not clash with trainer IDs', () => {
+                expect(tasks.length).toBeGreaterThan(0);
+                const ids = tasks.map((t: any) => t.id);
+                expect(duplicates(ids)).toEqual([]);
+                for (const id of ids) expect(typeof id, `task id ${id}`).toBe('string');
+                // Both modules share the progress store (key "<topic>:<id>").
+                const trainerIds = (topic.trainer?.questions || []).map((q: any) => String(q.id));
+                expect(ids.filter((id: string) => trainerIds.includes(id))).toEqual([]);
+            });
+
+            test('write: every task is well-formed', () => {
+                for (const t of tasks) {
+                    const where = `task ${t.id}`;
+                    expect(t.sentence.split('___').length - 1, `${where}: exactly one ___ blank`).toBe(1);
+                    expect(Array.isArray(t.answers) && t.answers.length > 0, `${where}: has answers`).toBe(true);
+                    for (const field of ['category', 'context', 'translation', 'hint', 'explanation']) {
+                        expect(t[field], `${where}.${field}`).toBeTruthy();
+                    }
+                    for (const a of t.answers) {
+                        expect(a.trim(), `${where}: answer is trimmed`).toBe(a);
+                        expect(a, `${where}: answer has no blank`).not.toContain('___');
+                    }
+                }
+            });
+        }
     });
 }

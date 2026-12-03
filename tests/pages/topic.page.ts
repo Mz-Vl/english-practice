@@ -1,6 +1,6 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 
-export type TabId = 'timeline' | 'overview' | 'versus' | 'trainer';
+export type TabId = 'timeline' | 'overview' | 'versus' | 'trainer' | 'write';
 
 type Question = {
     id: number;
@@ -47,6 +47,27 @@ export class TopicPage {
     readonly retryMistakes: Locator;
     readonly restart: Locator;
 
+    // Write it yourself
+    readonly writeCard: Locator;
+    readonly writeProgress: Locator;
+    readonly writeSentence: Locator;
+    readonly writeActive: Locator;
+    readonly writeInput: Locator;
+    readonly writeCheck: Locator;
+    readonly writeHintButton: Locator;
+    readonly writeHint: Locator;
+    readonly writeFeedback: Locator;
+    readonly writeYours: Locator;
+    readonly writeAnswer: Locator;
+    readonly writeAlso: Locator;
+    readonly writeNext: Locator;
+    readonly writeScore: Locator;
+    readonly writeSummary: Locator;
+    readonly writeSumCorrect: Locator;
+    readonly writeSumWrong: Locator;
+    readonly writeRetry: Locator;
+    readonly writeRestart: Locator;
+
     readonly error: Locator;
 
     constructor(private readonly page: Page) {
@@ -80,6 +101,26 @@ export class TopicPage {
         this.sumPercent = page.getByTestId('sum-percent');
         this.retryMistakes = page.getByTestId('retry-mistakes');
         this.restart = page.getByTestId('restart');
+
+        this.writeCard = page.getByTestId('write-card');
+        this.writeProgress = page.getByTestId('write-progress');
+        this.writeSentence = page.getByTestId('write-sentence');
+        this.writeActive = page.getByTestId('write-active');
+        this.writeInput = page.getByTestId('write-input');
+        this.writeCheck = page.getByTestId('write-check');
+        this.writeHintButton = page.getByTestId('write-hint-btn');
+        this.writeHint = page.getByTestId('write-hint');
+        this.writeFeedback = page.getByTestId('write-feedback');
+        this.writeYours = page.getByTestId('write-yours');
+        this.writeAnswer = page.getByTestId('write-answer');
+        this.writeAlso = page.getByTestId('write-also');
+        this.writeNext = page.getByTestId('write-next');
+        this.writeScore = page.getByTestId('write-score');
+        this.writeSummary = page.getByTestId('write-summary');
+        this.writeSumCorrect = page.getByTestId('write-sum-correct');
+        this.writeSumWrong = page.getByTestId('write-sum-wrong');
+        this.writeRetry = page.getByTestId('write-retry');
+        this.writeRestart = page.getByTestId('write-restart');
 
         this.error = page.getByTestId('topic-error');
     }
@@ -171,4 +212,41 @@ export class TopicPage {
         await expect(this.feedback).toBeVisible();
         return q;
     }
+
+    // ---------------------------------------------------------------- write it yourself
+
+    /** The current "write" task from the topic data (the card carries its topic and task id). */
+    async currentTask(): Promise<WriteTask> {
+        const topicId = (await this.writeCard.getAttribute('data-topic')) ?? '';
+        const id = (await this.writeCard.getAttribute('data-qid')) ?? '';
+        const task = await this.page.evaluate(([topicId, id]) =>
+            (window as any).EP.topics[topicId].write.tasks.find((t: any) => t.id === id), [topicId, id] as const);
+        if (!task) throw new Error(`Write task ${topicId}:${id} not found in topic data`);
+        return task;
+    }
+
+    /** Types an answer and submits it with Enter (or the button). */
+    async typeAnswer(text: string, { submitWith = 'enter' }: { submitWith?: 'enter' | 'button' } = {}) {
+        await this.writeInput.fill(text);
+        if (submitWith === 'enter') await this.writeInput.press('Enter');
+        else await this.writeCheck.click();
+        await expect(this.writeFeedback).toBeVisible();
+    }
+
+    /** Answers the current task correctly or with a deliberately wrong answer. Returns the task. */
+    async write(correctly: boolean): Promise<WriteTask> {
+        const task = await this.currentTask();
+        await this.typeAnswer(correctly ? task.answers[0] : 'definitely wrong');
+        return task;
+    }
 }
+
+export type WriteTask = {
+    id: string;
+    sentence: string;
+    active?: string;
+    verb?: string;
+    answers: string[];
+    hint: string;
+    explanation: string;
+};

@@ -139,7 +139,7 @@ window.EP = window.EP || {};
                         : logo}
                     <div class="min-w-0">
                         <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight truncate">${brand}</h1>
-                        ${opts.subtitle ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">${esc(opts.subtitle)}</p>` : ''}
+                        ${opts.subtitle ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 hidden ${opts.navHtml ? 'lg:block' : 'sm:block'}">${esc(opts.subtitle)}</p>` : ''}
                     </div>
                 </div>
                 ${opts.navHtml || ''}
