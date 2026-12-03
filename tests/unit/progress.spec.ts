@@ -130,9 +130,22 @@ test.describe('Daily queue', () => {
         const q = srs.buildDailyQueue(items, cards, today, 20);
         expect(q.map((i: any) => i.key)).toEqual([
             'a:2', 'b:1', 'a:1',          // due: box 0, 1, 3
-            'a:4', 'b:3', 'a:5',          // new, round-robin
+            'b:3', 'a:4', 'a:5',          // new, round-robin; b is started less (2 vs 3), so it goes first
             'b:2', 'a:3'                  // not due yet, nearest first
         ]);
+    });
+
+    test('with more topics than the portion size, no topic is left out for good', () => {
+        // 13 topics x 3 questions, portion of 12: the 13th topic misses the first portion...
+        const many = Array.from({ length: 13 }, (_, t) => [1, 2, 3].map(id => item(`t${t + 1}`, id))).flat();
+        const first = srs.buildDailyQueue(many, {}, today, 12);
+        expect(new Set(first.map((i: any) => i.topicId)).size).toBe(12);
+        expect(first.some((i: any) => i.topicId === 't13')).toBe(false);
+
+        // ...but once those 12 are answered, it is the first new card of the next portion.
+        const answered = Object.fromEntries(first.map((i: any) => [i.key, card(1, '2026-05-11')]));
+        const second = srs.buildDailyQueue(many, answered, today, 12);
+        expect(second[0].key).toBe('t13:1');
     });
 
     test('the queue is limited to the requested size', () => {
