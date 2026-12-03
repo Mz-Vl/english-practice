@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { topics } from '../helpers/data';
+import { readyTopics, topics } from '../helpers/data';
 
 const TOPIC = 'passive-voice';
 const tasks: any[] = topics[TOPIC].write.tasks;
@@ -60,24 +60,6 @@ test.describe('Write it yourself', () => {
         await expect(topic.writeInput).toHaveValue('');
     });
 
-    test('every task renders its prompt and accepts its answers in any case and with contractions', async ({ topic }) => {
-        for (let i = 0; i < tasks.length; i++) {
-            const task = await topic.currentTask();
-            if (task.verb) await expect(topic.writeSentence).toContainText(`(${task.verb})`);
-            if (task.active) await expect(topic.writeActive).toContainText(task.active);
-            else await expect(topic.writeActive).toBeHidden();
-
-            // Shout the answer, add a full stop and contract "not" where possible.
-            const typed = `${task.answers[0].replace(/^(\w+) not\b/, "$1n't").toUpperCase()}.`;
-            await topic.typeAnswer(typed);
-            await expect(topic.writeFeedback, `task ${task.id}: "${typed}"`).toHaveAttribute('data-result', 'correct');
-            await topic.writeNext.click();
-        }
-        await expect(topic.writeSummary).toBeVisible();
-        await expect(topic.writeSumCorrect).toHaveText(String(tasks.length));
-        await expect(topic.writeRetry).toBeHidden();
-    });
-
     test('mistakes can be retried at the end', async ({ topic }) => {
         for (let i = 0; i < tasks.length; i++) {
             await topic.write(i >= 2);
@@ -98,3 +80,27 @@ test.describe('Write it yourself', () => {
         await expect(topic.writeProgress).toHaveText(`Завдання 1 з ${tasks.length}`);
     });
 });
+
+// Every topic with a "write" tab: each task renders its prompt and accepts its own answer
+// typed carelessly (upper case, a full stop, contractions).
+for (const entry of readyTopics.filter(t => topics[t.id].write)) {
+    const all: any[] = topics[entry.id].write.tasks;
+
+    test(`"${entry.id}": every write task renders its prompt and accepts its answer`, async ({ topic }) => {
+        await topic.open(entry.id, 'write');
+        for (let i = 0; i < all.length; i++) {
+            const task = await topic.currentTask();
+            if (task.verb) await expect(topic.writeSentence).toContainText(`(${task.verb})`);
+            if (task.active) await expect(topic.writeActive).toContainText(task.active);
+            else await expect(topic.writeActive).toBeHidden();
+
+            const typed = `${task.answers[0].replace(/^(\w+) not\b/, "$1n't").toUpperCase()}.`;
+            await topic.typeAnswer(typed);
+            await expect(topic.writeFeedback, `task ${task.id}: "${typed}"`).toHaveAttribute('data-result', 'correct');
+            await topic.writeNext.click();
+        }
+        await expect(topic.writeSummary).toBeVisible();
+        await expect(topic.writeSumCorrect).toHaveText(String(all.length));
+        await expect(topic.writeRetry).toBeHidden();
+    });
+}

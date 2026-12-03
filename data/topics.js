@@ -35,9 +35,18 @@ EP.TOPIC_REGISTRY = [
     },
     {
         id: 'modal-verbs',
+        file: 'data/topics/modal-verbs.js',
         icon: '🎚️',
         title: 'Modal Verbs',
-        description: 'Шкала впевненості: must, might, can\'t have — як звучати точно й ввічливо.',
+        description: 'Шкала впевненості (must, might, can\'t have), обов\'язок і порада, ввічливі прохання. Карта, «битва», тренажер і «Написати самому».',
+        tags: ['Grammar', 'Modals'],
+        status: 'ready'
+    },
+    {
+        id: 'articles',
+        icon: '📰',
+        title: 'Articles',
+        description: 'a / an / the / без артикля: як вирішує носій мови, а не таблиця правил.',
         tags: ['Grammar'],
         status: 'planned'
     }
