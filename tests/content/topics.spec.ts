@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { ROOT, registry, topics } from '../helpers/data';
+import { ROOT, registry, groups, topics } from '../helpers/data';
 
 const KNOWN_MODULES = fs.readdirSync(path.join(ROOT, 'assets/js/modules')).map(f => path.basename(f, '.js'));
 const topicHtml = fs.readFileSync(path.join(ROOT, 'topic.html'), 'utf8');
@@ -20,6 +20,18 @@ test.describe('Topic registry', () => {
         expect(duplicates(registry.map(t => t.id))).toEqual([]);
         for (const t of registry) {
             expect(['ready', 'planned'], `status of ${t.id}`).toContain(t.status);
+        }
+    });
+
+    test('every topic belongs to a known group, and every group has a topic', () => {
+        expect(duplicates(groups.map(g => g.id))).toEqual([]);
+        const groupIds = groups.map(g => g.id);
+        for (const t of registry) {
+            expect(groupIds, `group of ${t.id}`).toContain(t.group);
+        }
+        for (const g of groups) {
+            expect(g.title, `title of group ${g.id}`).toBeTruthy();
+            expect(registry.some(t => t.group === g.id), `group ${g.id} is not empty`).toBe(true);
         }
     });
 

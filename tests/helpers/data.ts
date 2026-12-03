@@ -8,7 +8,8 @@ import vm from 'vm';
 
 export const ROOT = path.resolve(__dirname, '../..');
 
-export type RegistryEntry = { id: string; file?: string; status: 'ready' | 'planned'; title: string };
+export type RegistryEntry = { id: string; file?: string; status: 'ready' | 'planned'; title: string; group: string };
+export type TopicGroup = { id: string; title: string; icon?: string; description?: string };
 
 function load() {
     const EP: any = { topics: {}, registerTopic: (t: any) => { EP.topics[t.id] = t; } };
@@ -18,9 +19,9 @@ function load() {
     for (const entry of registry.filter(e => e.status === 'ready')) {
         vm.runInContext(fs.readFileSync(path.join(ROOT, entry.file!), 'utf8'), ctx, { filename: entry.file });
     }
-    return { registry, topics: EP.topics as Record<string, any> };
+    return { registry, groups: (EP.TOPIC_GROUPS || []) as TopicGroup[], topics: EP.topics as Record<string, any> };
 }
 
-export const { registry, topics } = load();
+export const { registry, groups, topics } = load();
 export const readyTopics = registry.filter(t => t.status === 'ready');
 export const plannedTopics = registry.filter(t => t.status === 'planned');

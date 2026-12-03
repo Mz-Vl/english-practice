@@ -22,6 +22,14 @@ export class HomePage {
         return this.page.getByTestId(`topic-card-${id}`);
     }
 
+    topicGroups(): Locator {
+        return this.topicList.locator('[data-testid^="topic-group-"]:not([data-testid="topic-group-count"])');
+    }
+
+    topicGroup(id: string): Locator {
+        return this.page.getByTestId(`topic-group-${id}`);
+    }
+
     async openTopic(id: string) {
         await this.topicCard(id).click();
     }
