@@ -44,9 +44,18 @@ EP.TOPIC_REGISTRY = [
     },
     {
         id: 'articles',
+        file: 'data/topics/articles.js',
         icon: '📰',
         title: 'Articles',
-        description: 'a / an / the / без артикля: як вирішує носій мови, а не таблиця правил.',
+        description: 'a / an / the / без артикля: три питання, які ставить собі носій мови. Карта, «битва», тренажер і «Написати самому».',
+        tags: ['Grammar', 'Articles'],
+        status: 'ready'
+    },
+    {
+        id: 'prepositions',
+        icon: '📍',
+        title: 'Prepositions',
+        description: 'in / on / at для часу й місця, прийменники після дієслів і прикметників.',
         tags: ['Grammar'],
         status: 'planned'
     }
