@@ -27,7 +27,8 @@
 | Connectors | ✅ | Карта (15 зв'язок: контраст, причина, додавання, мета), «Битва» (7 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Collocations | ✅ | Карта (16 колокацій: make / do / take·have / pay·meet·прикметники), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
 | Present & Past Tenses | ✅ | Карта (16 вживань: Present / Past × Simple / Continuous), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
-| Inversion | 🔜 | — |
+| Inversion | ✅ | Карта (14 моделей: Never / Not only / Only when / Had I / So do I…), «Битва» (6 пар), тренажер (24 ситуації), ✍️ «Написати самому» (16 завдань) |
+| Reported Speech | 🔜 | — |
 
 ## Структура проєкту
 ```
@@ -115,4 +116,5 @@ npm run report                        # HTML-звіт останнього за�
 - [x] Connectors
 - [x] Collocations
 - [x] Present & Past Tenses
-- [ ] Inversion та інші теми
+- [x] Inversion
+- [ ] Reported Speech та інші теми
