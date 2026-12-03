@@ -1,9 +1,9 @@
 /**
- * Реєстр тем. Головна сторінка будує картки з цього списку,
- * а topic.html?id=<id> підвантажує відповідний файл даних.
+ * Topic registry. The home page builds its cards from this list,
+ * and topic.html?id=<id> loads the matching data file.
  *
- * status: 'ready'   — тема доступна
- *         'planned' — показується на головній як «скоро»
+ * status: 'ready'   — the topic is available
+ *         'planned' — shown on the home page as "coming soon"
  */
 EP.TOPIC_REGISTRY = [
     {

@@ -1,7 +1,7 @@
 /**
- * Модуль «Битва»: порівняння двох схожих конструкцій пліч-о-пліч.
+ * "Versus" module: side-by-side comparison of two easily confused constructions.
  *
- * Дані (topic.versus):
+ * Data (topic.versus):
  *   title, description
  *   pairs: [{ id, title, subtitle, leftName, leftTag, leftRule, leftExample (HTML), leftUa,
  *             rightName, rightTag, rightRule, rightExample (HTML), rightUa, lifehack }]

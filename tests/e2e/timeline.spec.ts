@@ -33,6 +33,51 @@ test.describe('Tense map', () => {
         }
     });
 
+    test('animation walks through the steps in order and finishes', async ({ topic, page }) => {
+        await expect(topic.timelineSteps).toHaveCount(3);
+        await expect.poll(() => topic.stepStates()).toEqual(['done', 'done', 'done']);
+
+        // Record every distinct step-state snapshot instead of polling: transient
+        // states last < 1s, so polling would be timing-dependent (flaky).
+        await page.evaluate(() => {
+            const list = document.querySelector('[data-testid="timeline-steps"]')!;
+            const snapshot = () => [...list.querySelectorAll<HTMLElement>('[data-step]')].map(li => li.dataset.state).join(',');
+            const log: string[] = [];
+            (window as any).__stepLog = log;
+            new MutationObserver(() => {
+                const s = snapshot();
+                if (log[log.length - 1] !== s) log.push(s);
+            }).observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
+        });
+
+        await topic.replayButton.click();
+        await expect.poll(() => topic.stepStates()).toEqual(['done', 'done', 'done']);
+
+        const log: string[] = await page.evaluate(() => (window as any).__stepLog);
+        expect(log).toEqual([
+            'active,pending,pending',
+            'done,active,pending',
+            'done,done,active',
+            'done,done,done'
+        ]);
+    });
+
+    test('step labels depend on the tense type', async ({ topic }) => {
+        await expect(topic.timelineSteps.first()).toContainText('Дія відбулась');
+        await topic.tenseButton('present_perfect_cont').click();
+        await expect(topic.timelineSteps.first()).toContainText('Процес стартував');
+    });
+
+    test('rapid tense switching does not break the animation', async ({ topic }) => {
+        for (const id of ['past_perfect', 'future_perfect_cont', 'present_perfect', 'past_perfect_cont']) {
+            await topic.tenseButton(id).click();
+        }
+        await expect(topic.timelineBadge).toHaveText('Past Perfect Continuous');
+        await expect.poll(() => topic.stepStates()).toEqual(['done', 'done', 'done']);
+        await expect(topic.timelineSvg.locator('[data-anim="bar"]')).toHaveCount(1);
+        await expect(topic.timelineSvg.locator('[data-anim="bridge"]')).toHaveCount(0);
+    });
+
     test('formula cheat sheet opens and closes', async ({ topic }) => {
         await expect(topic.cheatSheet).toBeHidden();
         await topic.cheatToggle.click();
@@ -40,6 +85,18 @@ test.describe('Tense map', () => {
         await expect(topic.cheatSheet).toContainText('been doing');
         await topic.cheatSheet.getByRole('button', { name: /Закрити/ }).click();
         await expect(topic.cheatSheet).toBeHidden();
+    });
+});
+
+test.describe('Animation with prefers-reduced-motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('diagram is shown in its final state right away, without animation', async ({ topic }) => {
+        await topic.open(TOPIC);
+        expect(await topic.stepStates()).toEqual(['done', 'done', 'done']);
+        const running = await topic.timelineSvg.evaluate(svg =>
+            svg.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && !(a instanceof CSSAnimation)).length);
+        expect(running).toBe(0);
     });
 });
 

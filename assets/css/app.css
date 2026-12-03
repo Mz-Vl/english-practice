@@ -1,11 +1,11 @@
-/* Додаткові стилі для плавних переходів та кастомного скролбару */
+/* Extra styles: smooth transitions and custom scrollbar */
 body {
     transition: background-color 0.25s ease, color 0.25s ease;
 }
 .timeline-transition {
     transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Приховування скролбару для горизонтальних табів на мобільних */
+/* Hide the scrollbar of horizontal tabs on mobile */
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
@@ -23,9 +23,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .animate-pop, .animate-ping, .animate-flow { animation: none !important; }
 }
-/* Резерв на випадок, якщо Tailwind CDN не завантажився: вкладки та панелі все одно ховаються.
-   :where() дає нульову специфічність, тож адаптивні класи Tailwind (md:flex, dark:block)
-   завжди мають пріоритет, незалежно від порядку підключення стилів. */
+/* Fallback in case the Tailwind CDN fails to load: tabs and panels still hide.
+   :where() has zero specificity, so responsive Tailwind classes (md:flex, dark:block)
+   always win, regardless of stylesheet order. */
 :where(.hidden) {
     display: none;
 }

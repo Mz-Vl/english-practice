@@ -1,22 +1,22 @@
 /**
- * Тема: Perfect & Perfect Continuous.
+ * Topic: Perfect & Perfect Continuous.
  *
- * Файл містить ТІЛЬКИ контент. Логіка відображення живе в assets/js/modules/*.
- * Щоб додати нову тему: скопіюй цей файл, зміни дані та додай запис у data/topics.js.
+ * This file holds CONTENT ONLY. Rendering logic lives in assets/js/modules/*.
+ * To add a topic: copy this file, change the data and add an entry to data/topics.js.
  *
- * Поля з HTML (exampleEn, leftExample, rightExample, intro.html, formulas[].*)
- * вставляються як розмітка; решта полів відображається як звичайний текст.
+ * HTML fields (exampleEn, leftExample, rightExample, intro.html, formulas[].*)
+ * are inserted as markup; every other field is rendered as plain text.
  */
 (function () {
     // -------------------------------------------------------------
-    // 1. БАЗА ДАНИХ ДЛЯ ВІЗУАЛЬНОЇ КАРТИ (6 ЧАСІВ)
+    // 1. TENSE MAP DATA (6 TENSES)
     // -------------------------------------------------------------
     const TENSES_DATA = [
         {
             id: 'present_perfect',
             name: 'Present Perfect',
             shortTime: 'Теперішнє',
-            category: 'perfect', // результат
+            category: 'perfect', // result
             badgeText: 'Результат на ЗАРАЗ',
             essence: 'Дія відбулася в минулому (не важливо коли саме), але її результат або досвід важливий просто ЗАРАЗ.',
             nuance: 'Ми не називаємо точний час у минулому (не кажемо "вчора" чи "о 5-й"). Нам важливий сам факт: "Ось, подивись, це вже зроблено!" або "У мене є такий життєвий досвід".',
@@ -153,7 +153,7 @@
     ];
 
     // -------------------------------------------------------------
-    // 2. БАЗА ДАНИХ ДЛЯ ВКЛАДКИ "БИТВА ЧАСІВ" (ПОРІВНЯННЯ В ПАРАХ)
+    // 2. VERSUS TAB DATA (SIDE-BY-SIDE PAIRS)
     // -------------------------------------------------------------
     const VERSUS_PAIRS = [
         {
@@ -239,7 +239,7 @@
     ];
 
     // -------------------------------------------------------------
-    // 3. БАЗА ПИТАНЬ ДЛЯ ТРЕНАЖЕРА (24 РЕАЛЬНІ СИТУАЦІЇ)
+    // 3. TRAINER QUESTIONS (24 REAL-LIFE SITUATIONS)
     // -------------------------------------------------------------
     const QUESTIONS_DB = [
         {

@@ -1,10 +1,11 @@
 /**
- * Модуль «Візуальна карта»: вибір часу + SVG-таймлайн + картка з поясненням.
+ * "Tense map" module: tense picker + SVG timeline + explanation card.
  *
- * Дані (topic.timeline):
+ * Data (topic.timeline):
  *   intro: { label, html }
  *   cheatSheet?: { buttonLabel, title, formulas: [{ tone: 'perfect'|'continuous', title, description, formula }] }
  *   selectorLabel, legend: { perfect, continuous }
+ *   steps?: { perfect: [3 labels], continuous: [3 labels] }  — animation step labels (defaults provided)
  *   items: [{ id, name, shortTime, category: 'perfect'|'continuous', badgeText, essence, nuance,
  *             formula, markers[], scenarioTag, exampleEn (HTML), exampleUa, exampleWhy,
  *             timeline: { startX, anchorX, startLabel, anchorLabel, subNote } }]
@@ -105,6 +106,8 @@
                     </button>
                 </div>
 
+                <ol data-ref="steps" data-testid="timeline-steps" class="flex flex-wrap items-center gap-1.5 mb-3" aria-label="Кроки схеми"></ol>
+
                 <div class="relative w-full bg-slate-50/80 dark:bg-slate-950/70 rounded-2xl border border-slate-100 dark:border-slate-800/80 p-2 sm:p-4">
                     ${svgFrame()}
                 </div>
@@ -170,39 +173,218 @@
             </svg>`;
     }
 
-    /** Perfect — крапка + місток результату; Perfect Continuous — смуга тривалості. */
-    function drawTimeline(layer, tense) {
+    // ---------------------------------------------------------------
+    // Timeline animation: reveals the MEANING of a tense step by step.
+    //   Perfect:    ① action point → ② bridge is drawn to the anchor → ③ result at the anchor
+    //   Continuous: ① process starts → ② bar grows to the anchor → ③ "still going" at the anchor
+    // ---------------------------------------------------------------
+    const DEFAULT_STEPS = {
+        perfect: ['Дія відбулась', 'Місток до моменту', 'Результат на момент'],
+        continuous: ['Процес стартував', 'Триває без перерви', 'Досі триває на момент']
+    };
+
+    // Phase timing (ms from start). ~2.6 s in total: long enough to follow along.
+    const T = {
+        start: 0,       // ① start point appears
+        link: 650,      // ② bridge / bar starts growing
+        linkDur: 1300,
+        anchor: 2000,   // ③ anchor and its label appear
+        note: 2400      // bottom hint
+    };
+
+    const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const POP = [
+        { opacity: 0, transform: 'scale(0.4)' },
+        { opacity: 1, transform: 'scale(1.15)', offset: 0.7 },
+        { opacity: 1, transform: 'scale(1)' }
+    ];
+    const FADE_UP = [
+        { opacity: 0, transform: 'translateY(6px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+    ];
+    const FADE_DOWN = [
+        { opacity: 0, transform: 'translateY(-8px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+    ];
+
+    const STEP_BASE = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors duration-300 flex items-center gap-1';
+    const STEP_STATE = {
+        pending: 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500',
+        perfect: { active: 'bg-emerald-600 text-white shadow-sm', done: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' },
+        continuous: { active: 'bg-amber-500 text-white shadow-sm', done: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' }
+    };
+
+    // Full class names (never concatenated) so both the Tailwind CDN and a future CSS build can find them.
+    const SVG_COLORS = {
+        perfect: {
+            anchorLine: 'stroke-emerald-500/70', startDot: 'fill-emerald-500', ping: 'fill-emerald-500/25',
+            anchorDot: 'fill-emerald-600', label: 'fill-emerald-600'
+        },
+        continuous: {
+            anchorLine: 'stroke-amber-500/70', startDot: 'fill-amber-500', ping: 'fill-amber-500/25',
+            anchorDot: 'fill-amber-500', label: 'fill-amber-600'
+        }
+    };
+
+    const prefersReducedMotion = () =>
+        !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    /** SVG markup in its final state; the animation only reveals it step by step. */
+    function timelineMarkup(tense) {
         const { startX, anchorX, startLabel, anchorLabel, subNote } = tense.timeline;
-        layer.innerHTML = '';
+        const isPerfect = tense.category === 'perfect';
+        const c = SVG_COLORS[tense.category] || SVG_COLORS.perfect;
+
+        // When the anchor is not NOW, draw a separate vertical line for the reference moment.
+        const anchorLine = anchorX !== 400 ? `
+            <line data-anim="anchor-line" x1="${anchorX}" y1="50" x2="${anchorX}" y2="170" stroke-width="2" stroke-dasharray="4,4"
+                  class="${c.anchorLine}" />` : '';
+
+        const startGroup = `
+            <g data-anim="start" style="transform-box: fill-box; transform-origin: center;">
+                <circle cx="${startX}" cy="120" r="8" class="${c.startDot} stroke-white dark:stroke-slate-900" stroke-width="3" />
+            </g>
+            <g data-anim="start-label">
+                <rect x="${startX - 75}" y="136" width="150" height="24" rx="6" class="fill-slate-800 dark:fill-slate-700" />
+                <text x="${startX}" y="152" text-anchor="middle" class="fill-white text-[11px] font-semibold">${esc(startLabel)}</text>
+            </g>`;
+
+        const anchorGroup = `
+            <circle data-anim="anchor-ping" cx="${anchorX}" cy="120" r="12" class="${c.ping} animate-ping" style="transform-origin: ${anchorX}px 120px;" />
+            <g data-anim="anchor" style="transform-box: fill-box; transform-origin: center;">
+                <circle cx="${anchorX}" cy="120" r="${isPerfect ? 9 : 10}" class="${c.anchorDot} stroke-white dark:stroke-slate-900" stroke-width="3" />
+            </g>
+            <g data-anim="anchor-label">
+                <rect x="${anchorX - (isPerfect ? 85 : 95)}" y="58" width="${isPerfect ? 170 : 190}" height="28" rx="8" class="${c.label}" />
+                <text x="${anchorX}" y="76" text-anchor="middle" class="fill-white text-[11px] font-bold">${isPerfect ? '✓' : '⏳'} ${esc(anchorLabel)}</text>
+            </g>
+            <text data-anim="note" x="400" y="214" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[11px] font-medium">${esc(subNote)}</text>`;
+
+        if (isPerfect) {
+            const midX = (startX + anchorX) / 2;
+            return `
+                ${anchorLine}
+                <path data-anim="bridge" d="M ${startX} 120 Q ${midX} 62 ${anchorX} 120" fill="none"
+                      stroke="url(#perfectBridgeGrad)" stroke-width="4" stroke-linecap="round" />
+                <circle data-anim="traveller" cx="${startX}" cy="120" r="5" class="fill-emerald-500" opacity="0" />
+                ${startGroup}
+                ${anchorGroup}`;
+        }
+
+        return `
+            ${anchorLine}
+            <rect data-anim="bar" x="${startX}" y="112" width="${anchorX - startX}" height="16" rx="8" fill="url(#durationGrad)"
+                  style="transform-box: fill-box; transform-origin: left center;" />
+            <line data-anim="flow" x1="${startX + 8}" y1="120" x2="${anchorX - 8}" y2="120"
+                  stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6,6" class="animate-flow" opacity="0.85" />
+            <circle data-anim="head" cx="${startX}" cy="120" r="6" class="fill-white stroke-amber-500" stroke-width="3" opacity="0" />
+            ${startGroup}
+            ${anchorGroup}`;
+    }
+
+    function renderSteps(list, tense, labels) {
+        list.innerHTML = labels.map((label, i) => `
+            <li data-step="${i}" data-state="pending" class="${STEP_BASE} ${STEP_STATE.pending}">
+                <span class="opacity-80">${i + 1}</span><span>${esc(label)}</span>
+            </li>${i < labels.length - 1 ? '<li aria-hidden="true" class="text-slate-300 dark:text-slate-600 text-xs">→</li>' : ''}`
+        ).join('');
+    }
+
+    function setStep(list, tense, activeIndex) {
+        const tone = STEP_STATE[tense.category] || STEP_STATE.perfect;
+        list.querySelectorAll('[data-step]').forEach(li => {
+            const i = Number(li.dataset.step);
+            const state = i < activeIndex ? 'done' : i === activeIndex ? 'active' : 'pending';
+            li.dataset.state = state;
+            li.className = `${STEP_BASE} ${state === 'pending' ? STEP_STATE.pending : tone[state]}`;
+            if (state === 'active') li.setAttribute('aria-current', 'step');
+            else li.removeAttribute('aria-current');
+        });
+    }
+
+    /**
+     * Draws the timeline and plays the step-by-step animation.
+     * Returns a stop function (called before the next draw).
+     */
+    function drawTimeline(layer, stepsList, tense, stepLabels) {
+        const labels = stepLabels || DEFAULT_STEPS[tense.category] || DEFAULT_STEPS.perfect;
+        layer.innerHTML = timelineMarkup(tense);
+        renderSteps(stepsList, tense, labels);
+
+        const el = name => layer.querySelector(`[data-anim="${name}"]`);
+        const timers = [];
+        const animations = [];
+        let rafId = 0;
+
+        const stop = () => {
+            timers.forEach(clearTimeout);
+            cancelAnimationFrame(rafId);
+            animations.forEach(a => a.cancel());
+        };
+
+        const reduced = prefersReducedMotion() || typeof Element.prototype.animate !== 'function';
+        if (reduced) {
+            setStep(stepsList, tense, labels.length); // all steps done, diagram in its final state
+            return stop;
+        }
+
+        const play = (node, keyframes, delay, duration, easing = EASE) => {
+            if (!node) return;
+            animations.push(node.animate(keyframes, { delay, duration, easing, fill: 'both' }));
+        };
+        const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+        // ① start
+        setStep(stepsList, tense, 0);
+        play(el('start'), POP, T.start, 450);
+        play(el('start-label'), FADE_UP, T.start + 150, 400);
+        play(el('anchor-line'), [{ opacity: 0 }, { opacity: 1 }], T.start, 500, 'ease-out');
+
+        // ② link: bridge or duration bar
+        at(T.link, () => setStep(stepsList, tense, 1));
 
         if (tense.category === 'perfect') {
-            const midX = (startX + anchorX) / 2;
-            layer.innerHTML = `
-                <g class="animate-pop">
-                    <path d="M ${startX} 120 Q ${midX} 62 ${anchorX} 120" fill="none" stroke="url(#perfectBridgeGrad)" stroke-width="3.5" stroke-dasharray="6,4" />
-                    <circle cx="${startX}" cy="120" r="8" class="fill-emerald-500 stroke-white dark:stroke-slate-900" stroke-width="3" />
-                    <rect x="${startX - 75}" y="135" width="150" height="24" rx="6" class="fill-slate-800 dark:fill-slate-700" />
-                    <text x="${startX}" y="151" text-anchor="middle" class="fill-white text-[11px] font-semibold">${esc(startLabel)}</text>
-                    <circle cx="${anchorX}" cy="120" r="12" class="fill-emerald-500/25 animate-ping" style="transform-origin: ${anchorX}px 120px;" />
-                    <circle cx="${anchorX}" cy="120" r="9" class="fill-emerald-600 stroke-white dark:stroke-slate-900" stroke-width="3" />
-                    <rect x="${anchorX - 85}" y="58" width="170" height="28" rx="8" class="fill-emerald-600" />
-                    <text x="${anchorX}" y="76" text-anchor="middle" class="fill-white text-[11px] font-bold">✓ ${esc(anchorLabel)}</text>
-                    <text x="400" y="214" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[11px] font-medium">${esc(subNote)}</text>
-                </g>`;
+            const bridge = el('bridge');
+            const traveller = el('traveller');
+            const length = bridge.getTotalLength();
+            bridge.style.strokeDasharray = `${length}`;
+            play(bridge, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], T.link, T.linkDur);
+
+            // A "result" dot travels along the bridge as it is drawn.
+            const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+            const startedAt = performance.now() + T.link;
+            const tick = now => {
+                const t = Math.min(1, Math.max(0, (now - startedAt) / T.linkDur));
+                if (t > 0) {
+                    const p = bridge.getPointAtLength(length * ease(t));
+                    traveller.setAttribute('cx', p.x);
+                    traveller.setAttribute('cy', p.y);
+                    traveller.setAttribute('opacity', t < 1 ? '1' : '0');
+                }
+                if (t < 1) rafId = requestAnimationFrame(tick);
+            };
+            rafId = requestAnimationFrame(tick);
         } else {
-            layer.innerHTML = `
-                <g class="animate-pop">
-                    <rect x="${startX}" y="112" width="${anchorX - startX}" height="16" rx="8" fill="url(#durationGrad)" />
-                    <line x1="${startX + 8}" y1="120" x2="${anchorX - 8}" y2="120" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6,6" class="animate-flow" opacity="0.85" />
-                    <circle cx="${startX}" cy="120" r="7" class="fill-amber-500 stroke-white dark:stroke-slate-900" stroke-width="2.5" />
-                    <rect x="${startX - 75}" y="136" width="150" height="24" rx="6" class="fill-slate-800 dark:fill-slate-700" />
-                    <text x="${startX}" y="152" text-anchor="middle" class="fill-white text-[11px] font-semibold">${esc(startLabel)}</text>
-                    <circle cx="${anchorX}" cy="120" r="10" class="fill-amber-500 stroke-white dark:stroke-slate-900" stroke-width="3" />
-                    <rect x="${anchorX - 95}" y="58" width="190" height="28" rx="8" class="fill-amber-600" />
-                    <text x="${anchorX}" y="76" text-anchor="middle" class="fill-white text-[11px] font-bold">⏳ ${esc(anchorLabel)}</text>
-                    <text x="400" y="214" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[11px] font-medium">${esc(subNote)}</text>
-                </g>`;
+            const { startX, anchorX } = tense.timeline;
+            play(el('bar'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], T.link, T.linkDur);
+            play(el('head'),
+                [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 1, transform: `translateX(${anchorX - startX}px)`, offset: 0.98 }, { opacity: 0, transform: `translateX(${anchorX - startX}px)` }],
+                T.link, T.linkDur + 60);
+            // The flow inside the bar fades in once the bar has grown.
+            play(el('flow'), [{ opacity: 0 }, { opacity: 0.85 }], T.link + T.linkDur - 150, 400, 'ease-out');
         }
+
+        // ③ anchor
+        at(T.anchor, () => setStep(stepsList, tense, 2));
+        play(el('anchor'), POP, T.anchor, 500);
+        play(el('anchor-ping'), [{ opacity: 0 }, { opacity: 1 }], T.anchor + 200, 300, 'ease-out');
+        play(el('anchor-label'), FADE_DOWN, T.anchor + 100, 450);
+        play(el('note'), [{ opacity: 0 }, { opacity: 1 }], T.note, 500, 'ease-out');
+
+        // At the end every step is marked done.
+        at(T.note + 300, () => setStep(stepsList, tense, labels.length));
+
+        return stop;
     }
 
     EP.registerModule('timeline', {
@@ -212,6 +394,7 @@
             container.innerHTML = template(data);
             const ref = name => container.querySelector(`[data-ref="${name}"]`);
             let currentId = null;
+            let stopAnimation = () => {};
 
             function select(id) {
                 const tense = data.items.find(t => t.id === id);
@@ -241,7 +424,8 @@
                     `<span class="px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">${esc(m)}</span>`
                 ).join('');
 
-                drawTimeline(ref('svgLayer'), tense);
+                stopAnimation();
+                stopAnimation = drawTimeline(ref('svgLayer'), ref('steps'), tense, data.steps && data.steps[tense.category]);
             }
 
             container.addEventListener('click', e => {

@@ -1,10 +1,10 @@
 /**
- * Модуль «Тренажер»: питання з вибором варіанта в життєвому контексті.
+ * "Trainer" module: multiple-choice questions set in real-life situations.
  *
- * Дані (topic.trainer):
- *   filters: [{ id, label, match: { <поле питання>: <значення> } }]  — «Усі» додається автоматично
- *   questions: [{ id, type, tricky, category, context, sentence (з ___), translation,
- *                 options[], correct (індекс), tenseName, explanation, visualHint }]
+ * Data (topic.trainer):
+ *   filters: [{ id, label, match: { <question field>: <value> } }]  — "All" is added automatically
+ *   questions: [{ id, type, tricky, category, context, sentence (with ___), translation,
+ *                 options[], correct (index), tenseName, explanation, visualHint }]
  */
 (function (EP) {
     'use strict';

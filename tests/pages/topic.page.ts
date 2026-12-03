@@ -19,6 +19,8 @@ export class TopicPage {
     readonly tenseFormula: Locator;
     readonly cheatToggle: Locator;
     readonly cheatSheet: Locator;
+    readonly timelineSteps: Locator;
+    readonly replayButton: Locator;
 
     // Versus
     readonly versusTitle: Locator;
@@ -49,6 +51,8 @@ export class TopicPage {
         this.tenseFormula = page.getByTestId('tense-formula');
         this.cheatToggle = page.getByTestId('cheat-toggle');
         this.cheatSheet = page.getByTestId('cheat-sheet');
+        this.timelineSteps = page.getByTestId('timeline-steps').locator('[data-step]');
+        this.replayButton = page.getByRole('button', { name: /Повторити анімацію/ });
 
         this.versusTitle = page.getByTestId('versus-title');
 
@@ -95,6 +99,11 @@ export class TopicPage {
 
     tenseButton(id: string): Locator {
         return this.page.getByTestId(`tense-btn-${id}`);
+    }
+
+    /** Animation step states, e.g. ['done', 'active', 'pending']. */
+    async stepStates(): Promise<string[]> {
+        return this.timelineSteps.evaluateAll(els => els.map(e => (e as HTMLElement).dataset.state ?? ''));
     }
 
     // ---------------------------------------------------------------- versus
