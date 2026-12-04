@@ -605,7 +605,10 @@
             mobileLabel: '🗺️ Карта часів',
             intro: {
                 label: '💡 Головний секрет усіх Perfect',
-                html: '<strong>Perfect</strong> — це завжди <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold">результат на конкретний момент</span> (крапка). <strong>Perfect Continuous</strong> — це <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold">тривалість процесу ДО цього моменту</span> (лінія).'
+                html: [
+                    '<strong>Perfect</strong> — це завжди <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold">результат на конкретний момент</span> (крапка).',
+                    '<strong>Perfect Continuous</strong> — це <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold">тривалість процесу ДО цього моменту</span> (лінія).'
+                ]
             },
             cheatSheet: {
                 buttonLabel: 'Як будуються формули?',

@@ -31,6 +31,26 @@ test.describe('normalize', () => {
         expect(normalize("mustn't be shared")).toBe('must not be shared');
     });
 
+    test('accepts any apostrophe a keyboard produces, a missing one and spaces around it', () => {
+        // Regression: "don't understand" must match the model answer "do not understand" however it is typed.
+        for (const typed of ["don't understand", 'don’t understand', 'dont understand', 'don′t understand',
+            'donʹt understand', 'don＇t understand', "don ' t understand", 'DONT understand.']) {
+            expect(check(typed, ['do not understand']).ok, typed).toBe(true);
+        }
+        expect(normalize('didnt')).toBe('did not');
+        expect(normalize('isnt')).toBe('is not');
+        expect(normalize('cant')).toBe('can not');
+    });
+
+    test('expands the unambiguous positive contractions', () => {
+        expect(normalize("I'm working")).toBe('i am working');
+        expect(normalize("they're late")).toBe('they are late');
+        expect(normalize("we've done")).toBe('we have done');
+        expect(normalize("I'll call")).toBe('i will call');
+        // "Won" and "wont" stay words; only negations without an apostrophe are rebuilt.
+        expect(normalize('the team won')).toBe('the team won');
+    });
+
     test('keeps apostrophes that are part of words', () => {
         expect(normalize("the world's coffee")).toBe("the world's coffee");
     });

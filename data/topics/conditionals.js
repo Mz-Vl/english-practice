@@ -583,7 +583,11 @@
             intro: {
                 label: '💡 Два питання — і тип умови зрозумілий',
                 visual: REALITY,
-                html: '<b>1. Це реально чи уявно?</b> Реально може статися → <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold">Zero / First</span>. Уява, мрія, жаль → <span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-800 dark:text-violet-300 font-semibold">Second / Third / Mixed</span>.<br><b>2. Про який час умова і результат?</b> Дивись на стрілку «Умова → Результат» на кожній картці.<br><span class="text-sm text-slate-500 dark:text-slate-400">Кома: <i>If it rains, we\'ll stay</i> — кома є; <i>We\'ll stay if it rains</i> — коми немає.</span>'
+                html: [
+                    '<b>1. Це реально чи уявно?</b> Реально може статися → <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold">Zero / First</span>. Уява, мрія, жаль → <span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-800 dark:text-violet-300 font-semibold">Second / Third / Mixed</span>.',
+                    '<b>2. Про який час умова і результат?</b> Дивись на стрілку «Умова → Результат» на кожній картці.',
+                    '<span class="text-sm text-slate-500 dark:text-slate-400">Кома: <i>If it rains, we\'ll stay</i> — кома є; <i>We\'ll stay if it rains</i> — коми немає.</span>'
+                ]
             },
             columns: [
                 { id: 'real', label: 'Реальна умова', hint: 'Може статися насправді або стається завжди', tone: 'emerald' },

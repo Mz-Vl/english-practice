@@ -821,7 +821,11 @@
             intro: {
                 label: '💡 Одна формула на всі часи',
                 visual: ACTIVE_PASSIVE,
-                html: '<b>be + V3</b>. Час показує тільки <b>be</b> (is / was / has been / will be / is being…), а третя форма дієслова не змінюється.<br>Пасив звучить природно, коли виконавець <b>невідомий, очевидний або неважливий</b>: <i>My bike was stolen</i>, а не <i>Someone stole my bike</i>.<br><span class="text-sm text-slate-500 dark:text-slate-400"><i>by + виконавець</i> додаємо, лише коли це нова чи важлива інформація: <i>"1984" was written by Orwell</i>.</span>'
+                html: [
+                    '<b>be + V3</b>. Час показує тільки <b>be</b> (is / was / has been / will be / is being…), а третя форма дієслова не змінюється.',
+                    'Пасив звучить природно, коли виконавець <b>невідомий, очевидний або неважливий</b>: <i>My bike was stolen</i>, а не <i>Someone stole my bike</i>.',
+                    '<span class="text-sm text-slate-500 dark:text-slate-400"><i>by + виконавець</i> додаємо, лише коли це нова чи важлива інформація: <i>"1984" was written by Orwell</i>.</span>'
+                ]
             },
             columns: [
                 { id: 'simple', label: 'Факти й події', hint: 'Регулярно, колись або в майбутньому', tone: 'emerald' },
@@ -852,7 +856,10 @@
             tabLabel: '✍️ Написати',
             intro: {
                 label: '✍️ Тут ти не обираєш, а пишеш сам',
-                html: 'Впиши пропущену частину речення. Дієслово в дужках — підказка. Великі літери, крапки й скорочення (<i>hasn\'t</i> = <i>has not</i>) не важливі, а от граматика — так: <i>was build</i> ≠ <i>was built</i>.'
+                html: [
+                    'Впиши пропущену частину речення. Дієслово в дужках — підказка.',
+                    'Великі літери, крапки й скорочення (<i>hasn\'t</i> = <i>has not</i>) не важливі, а от граматика — так: <i>was build</i> ≠ <i>was built</i>.'
+                ]
             },
             tasks: WRITE_TASKS
         }

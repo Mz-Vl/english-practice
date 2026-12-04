@@ -1,11 +1,13 @@
 /**
- * "Overview" module: types of a construction grouped into columns, plus a detail card.
+ * "Overview" module: types of a construction grouped into columns. A click on a card opens its
+ * detail right below it (phones: under the card; wider screens: under that row of columns),
+ * a second click or "Згорнути" closes it — the learner never loses the place in the list.
  * Generic enough for any topic whose types differ along one main axis
  * (e.g. Conditionals: real vs unreal; Modal Verbs: certainty levels).
  *
  * Data (topic.overview):
  *   tabLabel?, mobileLabel?
- *   intro: { label, html }
+ *   intro: { label, html }   — html: a string or an array of blocks (see EP.util.blocks)
  *   columns: [{ id, label, hint, tone: 'emerald'|'violet'|'sky'|'amber' }]
  *   items: [{ id, column, name, short,
  *             flow: [{ label, value }]          — e.g. condition time → result time
@@ -71,10 +73,14 @@
 
     function itemCard(item, tone) {
         return `
-            <button type="button" data-action="select" data-id="${esc(item.id)}" data-testid="overview-item-${esc(item.id)}" class="${CARD_IDLE}">
+            <button type="button" data-action="select" data-id="${esc(item.id)}" data-testid="overview-item-${esc(item.id)}"
+                    aria-expanded="false" aria-controls="ep-overview-detail" class="${CARD_IDLE}">
                 <div class="flex items-center justify-between gap-2 w-full">
                     <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-tight">${esc(item.name)}</span>
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${tone.dot}"></span>
+                    <span class="flex items-center gap-2 shrink-0">
+                        <span class="w-2.5 h-2.5 rounded-full ${tone.dot}"></span>
+                        <span data-ref="chevron" aria-hidden="true" class="text-slate-400 text-xs transition-transform duration-200">▼</span>
+                    </span>
                 </div>
                 <span class="text-xs text-slate-500 dark:text-slate-400">${esc(item.short)}</span>
                 ${item.flow ? flowChips(item.flow, tone) : ''}
@@ -85,11 +91,13 @@
         return `
             <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 dark:from-indigo-950/50 dark:via-violet-950/40 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-4 sm:p-5 space-y-1">
                 <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${esc(data.intro.label)}</div>
-                <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${data.intro.html}</div>
+                <div data-testid="intro-text" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2.5">${EP.util.blocks(data.intro.html)}</div>
                 ${data.intro.visual ? `<div data-ref="intro-visual" data-testid="overview-intro-visual" class="pt-3 grid gap-3 ${Array.isArray(data.intro.visual) && data.intro.visual.length > 1 ? 'lg:grid-cols-2' : ''}">${EP.visuals.render(data.intro.visual)}</div>` : ''}
             </div>
 
-            <div class="grid grid-cols-1 ${data.columns.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4" data-testid="overview-columns">
+            <p data-testid="overview-hint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">👆 Натисни на картку — під нею відкриється пояснення з прикладом. Ще одне натискання ховає його.</p>
+
+            <div data-ref="grid" class="grid grid-cols-1 ${data.columns.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4" data-testid="overview-columns">
                 ${data.columns.map(col => {
                     const tone = TONES[col.tone] || TONES.emerald;
                     const items = data.items.filter(it => it.column === col.id);
@@ -106,7 +114,7 @@
                 }).join('')}
             </div>
 
-            <div data-ref="detail" data-testid="overview-detail" class="scroll-mt-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm"></div>`;
+            <div data-ref="detail" id="ep-overview-detail" data-testid="overview-detail" role="region" class="hidden col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm"></div>`;
     }
 
     function detail(item, tone) {
@@ -158,6 +166,10 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="flex justify-center">
+                    <button type="button" data-action="close" data-testid="overview-close" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700">▲ Згорнути</button>
+                </div>
             </div>`;
     }
 
@@ -168,36 +180,96 @@
             container.innerHTML = template(data);
             EP.visuals.mount(container.querySelector('[data-ref="intro-visual"]'), data.intro.visual);
             const detailEl = container.querySelector('[data-ref="detail"]');
+            const grid = container.querySelector('[data-ref="grid"]');
+            const buttons = () => [...container.querySelectorAll('[data-action="select"]')];
+            const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // Space taken by the sticky header and tab bar at the top of the page.
+            const TOP_OFFSET = 140;
+            let openId = null;
+
             const toneOf = item => {
                 const col = data.columns.find(c => c.id === item.column);
                 return TONES[col && col.tone] || TONES.emerald;
             };
+            const buttonOf = id => buttons().find(b => b.dataset.id === id);
 
-            function select(id) {
-                const item = data.items.find(it => it.id === id);
-                if (!item) return;
-                container.querySelectorAll('[data-action="select"]').forEach(btn => {
-                    const active = btn.dataset.id === id;
+            function markButtons() {
+                buttons().forEach(btn => {
+                    const active = btn.dataset.id === openId;
                     const it = data.items.find(x => x.id === btn.dataset.id);
                     btn.className = active ? `${CARD_BASE} shadow-sm ${toneOf(it).active}` : CARD_IDLE;
-                    btn.setAttribute('aria-pressed', String(active));
+                    btn.setAttribute('aria-expanded', String(active));
+                    btn.querySelector('[data-ref="chevron"]').classList.toggle('rotate-180', active);
                 });
+            }
+
+            /** Puts the detail right after the card (one column) or after the card's row of columns. */
+            function place() {
+                const btn = openId && buttonOf(openId);
+                if (!btn) return;
+                const perRow = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+                if (perRow <= 1) {
+                    btn.after(detailEl);
+                    return;
+                }
+                const groups = [...grid.children].filter(el => el !== detailEl);
+                const index = groups.indexOf(btn.closest('[data-testid^="overview-column-"]'));
+                const rowEnd = Math.min(groups.length, Math.ceil((index + 1) / perRow) * perRow) - 1;
+                groups[rowEnd].after(detailEl);
+            }
+
+            function open(id) {
+                const item = data.items.find(it => it.id === id);
+                const btn = buttonOf(id);
+                if (!item || !btn) return;
+                // Closing another detail above can shift the card: keep it where the finger was.
+                const before = btn.getBoundingClientRect().top;
+                openId = id;
+                markButtons();
                 detailEl.innerHTML = detail(item, toneOf(item));
+                detailEl.setAttribute('aria-label', item.name);
+                detailEl.classList.remove('hidden');
+                place();
                 EP.visuals.mount(detailEl.querySelector('[data-ref="item-visual"]'), item.visual);
+                const shift = btn.getBoundingClientRect().top - before;
+                if (shift) window.scrollBy(0, shift);
+
+                // Show the beginning of the detail, keeping the card on screen when both fit.
+                const cardTop = btn.getBoundingClientRect().top;
+                const detailTop = detailEl.getBoundingClientRect().top;
+                if (detailTop > window.innerHeight * 0.7) {
+                    const target = detailTop - cardTop < window.innerHeight * 0.45
+                        ? cardTop - TOP_OFFSET
+                        : detailTop - window.innerHeight * 0.3;
+                    window.scrollBy({ top: target, behavior: reduced() ? 'auto' : 'smooth' });
+                }
+            }
+
+            function close() {
+                const btn = openId && buttonOf(openId);
+                openId = null;
+                markButtons();
+                detailEl.classList.add('hidden');
+                detailEl.innerHTML = '';
+                if (!btn) return;
+                // Back to the card the learner opened, if it went off screen.
+                const top = btn.getBoundingClientRect().top;
+                if (top < TOP_OFFSET || top > window.innerHeight - 80) {
+                    window.scrollBy({ top: top - TOP_OFFSET - 16, behavior: reduced() ? 'auto' : 'smooth' });
+                }
+                btn.focus({ preventScroll: true });
             }
 
             container.addEventListener('click', e => {
+                if (e.target.closest('[data-action="close"]')) { close(); return; }
                 const el = e.target.closest('[data-action="select"]');
                 if (!el || !container.contains(el)) return;
-                select(el.dataset.id);
-                // On narrow screens the detail card sits below all the cards: bring it into view.
-                if (detailEl.getBoundingClientRect().top > window.innerHeight * 0.6) {
-                    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    detailEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-                }
+                if (el.dataset.id === openId) close();
+                else open(el.dataset.id);
             });
 
-            select(data.items[0].id);
+            // Rotating a phone or resizing the window changes the number of columns.
+            window.addEventListener('resize', () => { if (openId) place(); });
         }
     });
 })(window.EP);

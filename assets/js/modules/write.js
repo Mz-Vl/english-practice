@@ -28,12 +28,21 @@
     function normalize(text) {
         return String(text)
             .toLowerCase()
-            .replace(/[‘’ʼ`´]/g, "'")
+            // Every apostrophe-like character a keyboard may produce, and spaces typed around it.
+            .replace(/[‘’‛ʼʹʻˈ′`´＇]/g, "'")
+            .replace(/\s*'\s*(t|s|m|re|ve|ll|d)\b/g, "'$1")
+            // Negations typed without the apostrophe: dont, didnt, isnt…
+            .replace(/\b(do|does|did|is|are|was|were|has|have|had|could|should|would|must|need)nt\b/g, "$1n't")
+            .replace(/\bcant\b/g, "can't")
             .replace(/\bwon't\b/g, 'will not')
             .replace(/\bshan't\b/g, 'shall not')
             .replace(/\bcan't\b/g, 'can not')
             .replace(/\bcannot\b/g, 'can not')
             .replace(/n't\b/g, ' not')
+            .replace(/'m\b/g, ' am')
+            .replace(/'re\b/g, ' are')
+            .replace(/'ve\b/g, ' have')
+            .replace(/'ll\b/g, ' will')
             .replace(/[.,!?;:"«»()]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
@@ -102,7 +111,7 @@
             ${data.intro ? `
             <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 dark:from-indigo-950/50 dark:via-violet-950/40 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-4 sm:p-5 space-y-1">
                 <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${esc(data.intro.label)}</div>
-                <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${data.intro.html}</div>
+                <div data-testid="write-intro-text" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2">${EP.util.blocks(data.intro.html)}</div>
             </div>` : ''}
 
             <div data-ref="card" data-testid="write-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm max-w-3xl mx-auto">

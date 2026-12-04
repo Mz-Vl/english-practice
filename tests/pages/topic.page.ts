@@ -24,6 +24,7 @@ export class TopicPage {
 
     // Overview
     readonly overviewBadge: Locator;
+    readonly overviewDetail: Locator;
     readonly overviewEssence: Locator;
     readonly overviewFormula: Locator;
 
@@ -87,6 +88,7 @@ export class TopicPage {
         this.replayButton = page.getByRole('button', { name: /Повторити анімацію/ });
 
         this.overviewBadge = page.getByTestId('overview-badge');
+        this.overviewDetail = page.getByTestId('overview-detail');
         this.overviewEssence = page.getByTestId('overview-essence');
         this.overviewFormula = page.getByTestId('overview-formula');
 
