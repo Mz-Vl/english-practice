@@ -93,6 +93,9 @@ for (const entry of readyTopics.filter(t => topics[t.id].write)) {
     const all: any[] = topics[entry.id].write.tasks;
 
     test(`"${entry.id}": every write task renders its prompt and accepts its answer`, async ({ topic }) => {
+        // One pass through the whole topic: vocabulary topics have up to 60 tasks, so the budget
+        // grows with the number of tasks (about 0.5 s per task on CI) instead of the default 30 s.
+        test.setTimeout(Math.max(30_000, all.length * 1_500));
         await topic.open(entry.id, 'write');
         for (let i = 0; i < all.length; i++) {
             const task = await topic.currentTask();

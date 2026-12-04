@@ -14,6 +14,9 @@ export type TopicGroup = { id: string; title: string; icon?: string; description
 function load() {
     const EP: any = { topics: {}, registerTopic: (t: any) => { EP.topics[t.id] = t; } };
     const ctx = vm.createContext({ EP });
+    ctx.window = ctx;
+    // Vocabulary topics build their trainer and write parts with EP.vocab.
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/core/vocab.js'), 'utf8'), ctx, { filename: 'vocab.js' });
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'data/topics.js'), 'utf8'), ctx);
     const registry: RegistryEntry[] = EP.TOPIC_REGISTRY;
     for (const entry of registry.filter(e => e.status === 'ready')) {

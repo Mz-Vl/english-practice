@@ -1,6 +1,6 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 
-export type TabId = 'timeline' | 'overview' | 'versus' | 'trainer' | 'write';
+export type TabId = 'timeline' | 'overview' | 'versus' | 'trainer' | 'write' | 'words';
 
 type Question = {
     id: number;
