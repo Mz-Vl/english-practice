@@ -17,6 +17,30 @@ function duplicates<T>(values: T[]): T[] {
     return [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
 }
 
+test.describe('Explanation texts', () => {
+    // Long explanations are split into blocks (EP.util.blocks), one idea per block, so they are easy to scan.
+    const MAX_BLOCK = 300;
+    const plainLength = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().length;
+    const isMarkup = (html: string) => /^\s*<(div|p|ol|ul|table)[\s>]/i.test(html);
+
+    for (const topic of Object.values(topics)) {
+        const intros = ['overview', 'timeline', 'write']
+            .filter(mod => topic[mod]?.intro)
+            .map(mod => ({ where: `${topic.id}.${mod}.intro.html`, html: topic[mod].intro.html }));
+        if (intros.length === 0) continue;
+
+        test(`"${topic.id}": intro texts are split into short blocks`, () => {
+            for (const { where, html } of intros) {
+                const blocks: string[] = Array.isArray(html) ? html : [html];
+                for (const block of blocks.filter(b => !isMarkup(b))) {
+                    expect(plainLength(block), `${where}: "${block.slice(0, 60)}…"`).toBeLessThanOrEqual(MAX_BLOCK);
+                    expect(block, `${where}: use separate blocks instead of <br>`).not.toContain('<br>');
+                }
+            }
+        });
+    }
+});
+
 test.describe('Topic registry', () => {
     test('topic IDs are unique and statuses are valid', () => {
         expect(duplicates(registry.map(t => t.id))).toEqual([]);

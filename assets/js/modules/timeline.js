@@ -44,7 +44,7 @@
                     <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                         <span>${esc(data.intro.label)}</span>
                     </div>
-                    <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${data.intro.html}</p>
+                    <div data-testid="intro-text" class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed space-y-2.5">${EP.util.blocks(data.intro.html)}</div>
                 </div>
                 ${cheat ? `
                 <button type="button" data-action="toggle-cheat" data-testid="cheat-toggle"

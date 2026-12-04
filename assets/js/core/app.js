@@ -73,6 +73,20 @@ window.EP = window.EP || {};
                 .replace(/'/g, '&#39;');
         },
 
+        /**
+         * Explanation text as separate blocks, so ideas do not merge into one long paragraph.
+         * `html` is a string (one block) or an array: plain items become <p>, items that already
+         * are block markup (<div>, <ol>, <ul>, <p>, <table>) are inserted as they are.
+         * Use inside a container with vertical spacing (e.g. space-y-2).
+         */
+        blocks(html) {
+            const list = Array.isArray(html) ? html : [html];
+            return list
+                .filter(b => b != null && String(b).trim() !== '')
+                .map(b => /^\s*<(div|p|ol|ul|table)[\s>]/i.test(b) ? b : `<p>${b}</p>`)
+                .join('');
+        },
+
         shuffle(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
