@@ -4,7 +4,7 @@
  * Data (topic.trainer):
  *   filters: [{ id, label, match: { <question field>: <value> } }]  — "All" is added automatically
  *   questions: [{ id, type, tricky, category, context, sentence (with ___), translation,
- *                 options[], correct (index), tenseName, explanation, visualHint,
+ *                 options[], correct (index), tenseName, explanation, visualHint?,
  *                 source? }]   — shown above the question from the start (the daily mix puts the topic here)
  *   The category often names the answer ("should have + V3"), so it is shown only after answering.
  *   hideFilters?: true  — hide the filter row and the session stats (used by the daily mix: it has its own)
@@ -242,7 +242,8 @@
                 ref('fbTense').textContent = q.tenseName;
                 ref('category').textContent = [q.source, q.category].filter(Boolean).join(' · ');
                 ref('fbExplanation').textContent = q.explanation;
-                ref('fbHint').textContent = `Схема: ${q.visualHint}`;
+                ref('fbHint').textContent = q.visualHint ? `Схема: ${q.visualHint}` : '';
+                ref('fbHint').classList.toggle('hidden', !q.visualHint);
                 ref('nextBtn').textContent = state.idx + 1 >= state.queue.length ? 'Завершити сесію 🏆' : 'Наступне питання →';
             }
 

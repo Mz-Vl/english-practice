@@ -13,7 +13,8 @@ EP.TOPIC_GROUPS = [
     { id: 'tenses', icon: '⏳', title: 'Часи', description: 'Теперішнє, минуле й майбутнє: коли який час звучить природно.' },
     { id: 'structures', icon: '🏗️', title: 'Конструкції речення', description: 'Умови, пасив, переказ чужих слів, інверсія, doing / to do і who / which.' },
     { id: 'small-words', icon: '🎯', title: 'Маленькі слова — великі помилки', description: 'Модальні дієслова, артиклі й прийменники.' },
-    { id: 'vocabulary', icon: '🧠', title: 'Лексика й зв\'язність', description: 'Фразові дієслова, колокації та зв\'язки, щоб звучати природно й логічно.' }
+    { id: 'vocabulary', icon: '🧠', title: 'Лексика й зв\'язність', description: 'Фразові дієслова, колокації та зв\'язки, щоб звучати природно й логічно.' },
+    { id: 'my-words', icon: '📒', title: 'Мій словник', description: 'Слова з твого власного списку: з перекладом, поясненням, прикладами й тренуванням.' }
 ];
 
 EP.TOPIC_REGISTRY = [
@@ -181,6 +182,58 @@ EP.TOPIC_REGISTRY = [
         title: 'Connectors',
         description: 'Слова-зв\'язки для логічного мовлення: however, therefore, although, despite, in addition.',
         tags: ['Writing'],
+        status: 'ready'
+    },
+
+    // ---------- My vocabulary (data/topics/vocab-*.js, built by assets/js/core/vocab.js) ----------
+    {
+        id: 'vocab-qa',
+        group: 'my-words',
+        file: 'data/topics/vocab-qa.js',
+        icon: '🐞',
+        title: 'QA і процеси',
+        description: 'file a defect, tackle, roadblock, flesh out, take ownership — слова для багів, релізів і командної роботи.',
+        tags: ['Vocabulary'],
+        status: 'ready'
+    },
+    {
+        id: 'vocab-career',
+        group: 'my-words',
+        file: 'data/topics/vocab-career.js',
+        icon: '💼',
+        title: 'Кар\'єра й переговори',
+        description: 'appraisal, pay hike, leverage, make my case, elevator pitch — співбесіди, зарплата й презентації.',
+        tags: ['Vocabulary'],
+        status: 'ready'
+    },
+    {
+        id: 'vocab-society',
+        group: 'my-words',
+        file: 'data/topics/vocab-society.js',
+        icon: '📰',
+        title: 'Новини й суспільство',
+        description: 'ballot, court, be fined, breach, blatant — слова з новин, статей і подкастів.',
+        tags: ['Vocabulary'],
+        status: 'ready'
+    },
+    {
+        id: 'vocab-life',
+        group: 'my-words',
+        file: 'data/topics/vocab-life.js',
+        icon: '🏔️',
+        title: 'Почуття й пригоди',
+        description: 'be fond of, engrossed, apprehension, treacherous, at dawn — емоції, характер і подорожі.',
+        tags: ['Vocabulary'],
+        status: 'ready'
+    },
+    {
+        id: 'vocab-linkers',
+        group: 'my-words',
+        file: 'data/topics/vocab-linkers.js',
+        icon: '🔗',
+        title: 'Зв\'язки й формальні слова',
+        description: 'therefore, albeit, notwithstanding, provided, due to — для листів і звітів.',
+        tags: ['Vocabulary'],
         status: 'ready'
     }
 ];

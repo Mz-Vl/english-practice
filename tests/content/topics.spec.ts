@@ -142,6 +142,26 @@ for (const topic of Object.values(topics)) {
             });
         }
 
+        if (topic.words) {
+            test('words: every entry is complete, numbered once and marks one practised form', () => {
+                const entries = topic.words.entries;
+                const POS = ['verb', 'noun', 'adj', 'adv', 'phrase', 'linker'];
+                expect(entries.length).toBeGreaterThan(0);
+                expect(duplicates(entries.map((e: any) => e.n)), 'n is unique (progress is stored by it)').toEqual([]);
+                expect(duplicates(entries.map((e: any) => e.en.toLowerCase())), 'a word is listed once').toEqual([]);
+                for (const e of entries) {
+                    const where = `word #${e.n} "${e.en}"`;
+                    expect(Number.isInteger(e.n) && e.n > 0, `${where}: n is a positive integer`).toBe(true);
+                    expect(POS, `${where}.pos`).toContain(e.pos);
+                    for (const field of ['en', 'ua', 'note', 'ex', 'exUa', 'ctx']) {
+                        expect(e[field], `${where}.${field}`).toBeTruthy();
+                    }
+                    expect((e.ex.match(/\[\[.+?\]\]/g) || []).length, `${where}: exactly one [[form]] in ex`).toBe(1);
+                    expect(e.ex, `${where}: no ___ in ex (the blank is made from [[…]])`).not.toContain('___');
+                }
+            });
+        }
+
         if (topic.trainer) {
             const questions = topic.trainer.questions;
 
