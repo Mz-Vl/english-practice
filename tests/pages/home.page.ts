@@ -1,4 +1,4 @@
-import { type Page, type Locator } from '@playwright/test';
+import { type Page, type Locator, expect } from '@playwright/test';
 
 /** Page Object: home page with the list of topics. */
 export class HomePage {
@@ -23,14 +23,34 @@ export class HomePage {
     }
 
     topicGroups(): Locator {
-        return this.topicList.locator('[data-testid^="topic-group-"]:not([data-testid="topic-group-count"])');
+        return this.topicList.locator('section[data-group]');
     }
 
     topicGroup(id: string): Locator {
         return this.page.getByTestId(`topic-group-${id}`);
     }
 
+    groupToggle(id: string): Locator {
+        return this.page.getByTestId(`group-toggle-${id}`);
+    }
+
+    groupPanel(id: string): Locator {
+        return this.page.getByTestId(`group-panel-${id}`);
+    }
+
+    /** Opens a group of the menu (no-op when it is already open). */
+    async openGroup(id: string) {
+        const toggle = this.groupToggle(id);
+        if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+        await expect(this.groupPanel(id)).toBeVisible();
+    }
+
+    /** Opens the group that holds the topic, then the topic itself. */
     async openTopic(id: string) {
+        const group = await this.topicList.locator('section[data-group]')
+            .filter({ has: this.page.getByTestId(`topic-card-${id}`) })
+            .getAttribute('data-group');
+        await this.openGroup(group!);
         await this.topicCard(id).click();
     }
 }

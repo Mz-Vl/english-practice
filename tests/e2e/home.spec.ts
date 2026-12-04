@@ -37,6 +37,51 @@ test.describe('Home page', () => {
         }
     });
 
+    test('groups form a short menu: all closed at first, a click opens one below it', async ({ home, page, isMobile }) => {
+        await home.open();
+        for (const g of groups) {
+            await expect(home.groupToggle(g.id)).toHaveAttribute('aria-expanded', 'false');
+            await expect(home.groupPanel(g.id)).toBeHidden();
+        }
+        // On a phone the whole menu fits on one screen together with the daily card.
+        if (isMobile) await expect(home.groupToggle(groups[groups.length - 1].id)).toBeInViewport();
+
+        const [first, second] = groups;
+        await home.groupToggle(first.id).click();
+        await expect(home.groupPanel(first.id)).toBeVisible();
+        await expect(home.groupToggle(first.id)).toHaveAttribute('aria-expanded', 'true');
+        const firstTopic = registry.find(t => t.group === first.id)!;
+        await expect(home.topicCard(firstTopic.id)).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`#group=${first.id}$`));
+
+        // One group at a time.
+        await home.groupToggle(second.id).click();
+        await expect(home.groupPanel(second.id)).toBeVisible();
+        await expect(home.groupPanel(first.id)).toBeHidden();
+        await expect(home.groupToggle(second.id)).toBeInViewport();
+
+        // A second click closes it.
+        await home.groupToggle(second.id).click();
+        await expect(home.groupPanel(second.id)).toBeHidden();
+        await expect(page).not.toHaveURL(/#group=/);
+    });
+
+    test('"Back" from a topic returns to the open group', async ({ home, page }) => {
+        await home.open();
+        await home.openTopic('present-past');
+        await expect(page).toHaveURL(/topic\.html\?id=present-past/);
+        await page.goBack();
+        await expect(home.groupPanel('tenses')).toBeVisible();
+        await expect(home.topicCard('present-past')).toBeVisible();
+    });
+
+    test('a group shows how much of it is learnt', async ({ home, page }) => {
+        await home.open();
+        const total = registry.filter(t => t.group === 'tenses' && t.status === 'ready').length;
+        expect(total).toBeGreaterThan(0);
+        await expect(page.getByTestId('group-progress-tenses')).toContainText('🏆 засвоєно 0 з');
+    });
+
     test('logo on a topic page leads back home', async ({ topic, home, page }) => {
         await topic.open('perfect-tenses');
         await page.getByTestId('home-link').click();

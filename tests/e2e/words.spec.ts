@@ -69,6 +69,7 @@ test.describe('My vocabulary: practice', () => {
 
     test('vocabulary topics are on the home page in their own group', async ({ home, page }) => {
         await home.open();
+        await home.openGroup('my-words');
         for (const id of ['vocab-qa', 'vocab-career', 'vocab-society', 'vocab-life', 'vocab-linkers']) {
             await expect(page.getByTestId(`topic-card-${id}`)).toBeVisible();
         }
