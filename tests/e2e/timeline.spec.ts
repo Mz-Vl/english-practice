@@ -1,4 +1,25 @@
 import { test, expect } from '../fixtures';
+import type { Locator } from '@playwright/test';
+
+/**
+ * The details panel opens right under the row of the clicked button (no scrolling down past
+ * the other buttons) and its beginning is on screen. Measured in one frame.
+ */
+async function expectPanelUnder(button: Locator, panel: Locator) {
+    await expect(panel).toBeVisible();
+    const box = await button.evaluate((btn, panelEl) => {
+        const b = btn.getBoundingClientRect();
+        const p = (panelEl as HTMLElement).getBoundingClientRect();
+        const others = [...btn.parentElement!.querySelectorAll('[data-action="select"]')]
+            .map(el => el.getBoundingClientRect())
+            .filter(r => r.top > b.top + 2);
+        return { btnBottom: b.bottom, panelTop: p.top, firstBelow: Math.min(Infinity, ...others.map(r => r.top)), vh: window.innerHeight };
+    }, await panel.elementHandle());
+    expect(box.panelTop).toBeGreaterThanOrEqual(box.btnBottom);
+    expect(box.panelTop - box.btnBottom).toBeLessThan(24);
+    expect(box.firstBelow).toBeGreaterThan(box.panelTop); // the next rows of buttons come after the panel
+    expect(box.panelTop).toBeLessThan(box.vh);
+}
 
 const TOPIC = 'perfect-tenses';
 
@@ -91,6 +112,16 @@ test.describe('Tense map', () => {
 test.describe('Animation with prefers-reduced-motion', () => {
     test.use({ reducedMotion: 'reduce' });
 
+    // Reduced motion: no smooth scroll, so positions can be measured right after the click.
+    test('the diagram opens right under the chosen tense', async ({ topic, page }) => {
+        await topic.open(TOPIC);
+        const tenses: { id: string }[] = await page.evaluate(id => (window as any).EP.topics[id].timeline.items, TOPIC);
+        for (const id of [tenses[tenses.length - 1].id, tenses[0].id, tenses[4].id]) {
+            await topic.tenseButton(id).click();
+            await expectPanelUnder(topic.tenseButton(id), page.getByTestId('timeline-panel'));
+        }
+    });
+
     test('diagram is shown in its final state right away, without animation', async ({ topic }) => {
         await topic.open(TOPIC);
         expect(await topic.stepStates()).toEqual(['done', 'done', 'done']);
@@ -113,6 +144,17 @@ test.describe('Versus', () => {
             await expect(topic.versusTitle).toHaveText(pair.title);
             await expect(topic.versusButton(pair.id)).toHaveAttribute('aria-pressed', 'true');
             await expect(topic.section('versus')).toContainText('Швидкий тест у голові');
+        }
+    });
+
+    test('the comparison opens right under the chosen pair', async ({ topic, page }) => {
+        await topic.open(TOPIC, 'versus');
+        const pairs: { id: string }[] = await page.evaluate(id => (window as any).EP.topics[id].versus.pairs, TOPIC);
+        // The tab was hidden on load: the first pair is placed once it becomes visible.
+        await expectPanelUnder(topic.versusButton(pairs[0].id), page.getByTestId('versus-card'));
+        for (const pair of [...pairs].reverse()) {
+            await topic.versusButton(pair.id).click();
+            await expectPanelUnder(topic.versusButton(pair.id), page.getByTestId('versus-card'));
         }
     });
 });

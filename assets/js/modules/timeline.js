@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm overflow-hidden">
+            <div data-ref="panel" data-testid="timeline-panel" role="region" aria-live="polite" class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2">
                         <span data-ref="badge" data-testid="timeline-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold"></span>
@@ -396,10 +396,21 @@
             let currentId = null;
             let stopAnimation = () => {};
 
-            function select(id) {
+            const grid = container.querySelector('[data-testid="tense-selector"]');
+            const buttons = () => grid.querySelectorAll('[data-action="select"]');
+            const buttonOf = id => [...buttons()].find(b => b.dataset.id === id);
+            // The diagram opens right under the row of the chosen tense: no scrolling down to find it.
+            const place = () => currentId && EP.util.placeAfterRow(ref('panel'), buttons(), buttonOf(currentId));
+
+            function select(id, { reveal = false } = {}) {
                 const tense = data.items.find(t => t.id === id);
                 if (!tense) return;
                 currentId = id;
+                const btn = buttonOf(id);
+                const topBefore = btn.getBoundingClientRect().top;
+                place();
+                ref('panel').setAttribute('aria-label', tense.name);
+                if (reveal) EP.util.revealBelow(btn, ref('panel'), topBefore);
 
                 container.querySelectorAll('[data-action="select"]').forEach(btn => {
                     const active = btn.dataset.id === id;
@@ -432,12 +443,13 @@
                 const el = e.target.closest('[data-action]');
                 if (!el || !container.contains(el)) return;
                 const action = el.dataset.action;
-                if (action === 'select') select(el.dataset.id);
+                if (action === 'select') select(el.dataset.id, { reveal: true });
                 if (action === 'replay' && currentId) select(currentId);
                 if (action === 'toggle-cheat') ref('cheat').classList.toggle('hidden');
             });
 
             select(data.items[0].id);
+            EP.util.onWidthChange(grid, place);
         }
     });
 })(window.EP);

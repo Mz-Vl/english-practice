@@ -76,13 +76,24 @@
                     ${data.pairs.map(p => `
                         <button type="button" data-action="select" data-id="${esc(p.id)}" data-testid="versus-btn-${esc(p.id)}" class="${BTN_IDLE}">${esc(p.title)}</button>`).join('')}
                 </div>
-                <div data-ref="card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>`;
+                <div data-ref="card" data-testid="versus-card" role="region" aria-live="polite" class="basis-full w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>`;
 
             const card = container.querySelector('[data-ref="card"]');
+            const row = container.querySelector('[data-testid="versus-selector"]');
+            const buttons = () => row.querySelectorAll('[data-action="select"]');
+            const buttonOf = id => [...buttons()].find(b => b.dataset.id === id);
+            let currentId = null;
+            // The comparison opens right under the row of the chosen pair (like the tense map).
+            const place = () => currentId && EP.util.placeAfterRow(card, buttons(), buttonOf(currentId));
 
-            function select(id) {
+            function select(id, { reveal = false } = {}) {
                 const pair = data.pairs.find(p => p.id === id);
                 if (!pair) return;
+                currentId = id;
+                const btn = buttonOf(id);
+                const topBefore = btn.getBoundingClientRect().top;
+                place();
+                card.setAttribute('aria-label', pair.title);
                 container.querySelectorAll('[data-action="select"]').forEach(btn => {
                     const active = btn.dataset.id === id;
                     btn.className = active ? BTN_ACTIVE : BTN_IDLE;
@@ -90,14 +101,16 @@
                 });
                 card.innerHTML = pairCard(pair);
                 EP.visuals.mount(card.querySelector('[data-ref="pair-visual"]'), pair.visual);
+                if (reveal) EP.util.revealBelow(btn, card, topBefore);
             }
 
             container.addEventListener('click', e => {
                 const el = e.target.closest('[data-action="select"]');
-                if (el && container.contains(el)) select(el.dataset.id);
+                if (el && container.contains(el)) select(el.dataset.id, { reveal: true });
             });
 
             select(data.pairs[0].id);
+            EP.util.onWidthChange(row, place);
         }
     });
 })(window.EP);
