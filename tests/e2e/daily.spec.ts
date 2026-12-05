@@ -62,7 +62,13 @@ test.describe('Daily mix', () => {
 
         await page.reload();
         await expect(daily.today).toHaveText(`2 / ${GOAL}`);
-        // Answered cards are not due today, so the round starts with new questions.
+        // The running round is resumed (see session.spec.ts)...
+        await expect(topic.quizProgress).toHaveText(`Питання 2 з ${DAILY_SIZE}`);
+        await expect(topic.feedback).toHaveAttribute('data-result', 'wrong');
+
+        // ...and a new round skips the answered cards: they are not due today.
+        await page.evaluate(() => localStorage.removeItem('ep_session_v1:daily'));
+        await page.reload();
         const first = await topic.currentQuestion();
         expect([`${right.topicId}:${right.id}`, `${wrong.topicId}:${wrong.id}`]).not.toContain(`${first.topicId}:${first.id}`);
     });
