@@ -105,6 +105,12 @@
         EP.progress.onChange(refreshStats);
         refreshStats();
 
+        // Every daily question, so a saved round can be resumed after a reload even though
+        // the queue itself changes as soon as answers are recorded.
+        const toQuestion = it => ({ ...it.question, __topicId: it.topicId, source: it.topicTitle });
+        const pool = items.map(toQuestion);
+        const SESSION_KEY = 'daily';
+
         function startRound() {
             const queue = EP.progress.dailyQueue(items);
             const host = ref('trainer');
@@ -119,12 +125,11 @@
             container.dataset.testid = 'section-trainer';
             host.appendChild(container);
 
-            const questions = queue.map(it => ({
-                ...it.question,
-                __topicId: it.topicId,
-                source: it.topicTitle
-            }));
-            EP.modules.trainer.render(container, { questions, filters: [], hideFilters: true, ordered: true, restartLabel: 'Нова порція 🔄' }, {
+            const questions = queue.map(toQuestion);
+            EP.modules.trainer.render(container, {
+                questions, filters: [], hideFilters: true, ordered: true, restartLabel: 'Нова порція 🔄',
+                session: { key: SESSION_KEY, pool }
+            }, {
                 onAnswer: (q, correct) => EP.progress.record(q.__topicId, q.id, correct),
                 onRestart: startRound
             });
@@ -142,7 +147,7 @@
             }
             if (el.dataset.action === 'reset') {
                 if (window.confirm('Скинути весь прогрес? Цю дію не можна скасувати.')) {
-                    EP.progress.reset();
+                    EP.progress.reset(); // also drops saved sessions
                     startRound();
                     msg('Прогрес скинуто.');
                 }
@@ -154,6 +159,7 @@
             const ok = EP.progress.importJson(await input.files[0].text());
             input.value = '';
             if (ok) {
+                EP.session.clear(SESSION_KEY);
                 startRound();
                 msg('Прогрес імпортовано.');
             } else {

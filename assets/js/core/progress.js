@@ -5,6 +5,7 @@
  * Split in two parts:
  *   EP.date / EP.srs — pure functions (no DOM, no storage), unit-tested in Node.
  *   EP.progress      — storage-backed API used by the pages.
+ *   EP.session       — the running trainer / write session, kept across page reloads.
  *
  * A "card" is one trainer question, keyed as "<topicId>:<questionId>".
  */
@@ -221,6 +222,7 @@
 
         reset() {
             write(emptyState());
+            EP.session.clearAll();
         }
     };
 
@@ -243,6 +245,42 @@
             }));
         });
         return items;
+    };
+
+    /**
+     * Running practice sessions (trainer / write), so a page reload resumes where you were.
+     * A session is saved as question keys, never as question objects: the topic data stays the
+     * single source of truth, and a session that refers to a missing question is just dropped.
+     * Sessions live for the current day only.
+     */
+    const SESSION_PREFIX = 'ep_session_v1:';
+    EP.session = {
+        load(key) {
+            try {
+                const saved = JSON.parse(window.localStorage.getItem(SESSION_PREFIX + key) || 'null');
+                return saved && saved.date === EP.date.today() ? saved : null;
+            } catch (e) {
+                return null;
+            }
+        },
+        save(key, value) {
+            try {
+                window.localStorage.setItem(SESSION_PREFIX + key, JSON.stringify({ ...value, date: EP.date.today() }));
+            } catch (e) { /* storage is optional: the session simply is not kept */ }
+        },
+        clear(key) {
+            try { window.localStorage.removeItem(SESSION_PREFIX + key); } catch (e) { /* see save() */ }
+        },
+        clearAll() {
+            try {
+                const ls = window.localStorage;
+                const keys = [];
+                for (let i = 0; i < ls.length; i++) {
+                    if ((ls.key(i) || '').startsWith(SESSION_PREFIX)) keys.push(ls.key(i));
+                }
+                keys.forEach(k => ls.removeItem(k));
+            } catch (e) { /* see save() */ }
+        }
     };
 
     /** Ukrainian plural: plural(5, ['день', 'дні', 'днів']) → 'днів'. */

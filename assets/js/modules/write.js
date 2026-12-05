@@ -203,18 +203,56 @@
         render(container, data, ctx = {}) {
             container.innerHTML = template(data);
             const ref = name => container.querySelector(`[data-ref="${name}"]`);
-            const state = { queue: [], idx: 0, correct: 0, mistakes: [], answered: false };
+            const state = { queue: [], idx: 0, correct: 0, mistakes: [], answered: false, input: '', finished: false };
+            // A reload resumes the running session (same day), like in the trainer.
+            const sessionKey = ctx.topicId ? `${ctx.topicId}:write` : null;
+
+            function saveSession() {
+                if (!sessionKey) return;
+                EP.session.save(sessionKey, {
+                    queue: state.queue.map(t => t.id),
+                    idx: state.idx,
+                    correct: state.correct,
+                    mistakes: state.mistakes.map(t => t.id),
+                    input: state.answered ? state.input : null,
+                    finished: state.finished
+                });
+            }
+
+            /** Restores a saved session; false when there is none or it no longer matches the data. */
+            function restoreSession() {
+                const saved = sessionKey && EP.session.load(sessionKey);
+                if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0) return false;
+                const byId = new Map(data.tasks.map(t => [t.id, t]));
+                const queue = saved.queue.map(id => byId.get(id));
+                const mistakes = (saved.mistakes || []).map(id => byId.get(id));
+                const idxOk = Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < queue.length;
+                if (!idxOk || queue.includes(undefined) || mistakes.includes(undefined)) return false;
+
+                Object.assign(state, { queue, mistakes, idx: saved.idx, correct: saved.correct | 0 });
+                if (saved.finished) {
+                    showSummary();
+                } else {
+                    show();
+                    // Repaint the checked state only: the answer was already counted and recorded.
+                    if (typeof saved.input === 'string' && saved.input.trim()) paintResult(saved.input);
+                }
+                return true;
+            }
 
             function start(tasks) {
                 Object.assign(state, { queue: EP.util.shuffle(tasks), idx: 0, correct: 0, mistakes: [], answered: false });
-                ref('card').classList.remove('hidden');
-                ref('summary').classList.add('hidden');
                 show();
+                saveSession();
             }
 
             function show() {
                 const t = state.queue[state.idx];
                 state.answered = false;
+                state.input = '';
+                state.finished = false;
+                ref('card').classList.remove('hidden');
+                ref('summary').classList.add('hidden');
                 ref('card').dataset.topic = ctx.topicId || '';
                 ref('card').dataset.qid = t.id;
                 ref('progressText').textContent = `Завдання ${state.idx + 1} з ${state.queue.length}`;
@@ -247,11 +285,24 @@
                     input.focus();
                     return;
                 }
-                state.answered = true;
                 const result = check(input.value, t.answers);
                 if (result.ok) state.correct++;
                 else state.mistakes.push(t);
+                paintResult(input.value);
+                ref('nextBtn').focus({ preventScroll: true });
+                saveSession();
 
+                if (typeof ctx.onAnswer === 'function') ctx.onAnswer(t, result.ok);
+            }
+
+            /** Shows the checked state of the current task (no counting: also used on restore). */
+            function paintResult(value) {
+                const t = state.queue[state.idx];
+                const input = ref('input');
+                const result = check(value, t.answers);
+                state.answered = true;
+                state.input = value;
+                input.value = value;
                 input.disabled = true;
                 ref('checkBtn').disabled = true;
                 ref('hintBtn').disabled = true;
@@ -269,17 +320,20 @@
                 const others = t.answers.filter(a => a !== result.answer);
                 ref('fbAlso').textContent = others.length ? `Також приймається: ${others.join(' / ')}` : '';
                 ref('fbExplanation').textContent = t.explanation;
-                ref('nextBtn').focus({ preventScroll: true });
-
-                if (typeof ctx.onAnswer === 'function') ctx.onAnswer(t, result.ok);
             }
 
             function next() {
                 if (state.idx < state.queue.length - 1) {
                     state.idx++;
                     show();
-                    return;
+                } else {
+                    showSummary();
                 }
+                saveSession();
+            }
+
+            function showSummary() {
+                state.finished = true;
                 ref('card').classList.add('hidden');
                 ref('summary').classList.remove('hidden');
                 ref('sumCorrect').textContent = String(state.correct);
@@ -311,7 +365,7 @@
                 }
             });
 
-            start(data.tasks);
+            if (!restoreSession()) start(data.tasks);
         }
     });
 })(window.EP);

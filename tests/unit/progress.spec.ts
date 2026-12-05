@@ -17,7 +17,9 @@ function loadEP() {
         localStorage: {
             getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
             setItem: (k: string, v: string) => { store.set(k, String(v)); },
-            removeItem: (k: string) => { store.delete(k); }
+            removeItem: (k: string) => { store.delete(k); },
+            key: (i: number) => [...store.keys()][i] ?? null,
+            get length() { return store.size; }
         }
     };
     window.window = window;
@@ -206,5 +208,34 @@ test.describe('Ukrainian plural', () => {
         const f = ['день', 'дні', 'днів'];
         const cases: [number, string][] = [[0, 'днів'], [1, 'день'], [2, 'дні'], [4, 'дні'], [5, 'днів'], [11, 'днів'], [12, 'днів'], [14, 'днів'], [21, 'день'], [22, 'дні'], [111, 'днів'], [101, 'день']];
         for (const [n, form] of cases) expect(EP.util.plural(n, f), String(n)).toBe(form);
+    });
+});
+
+test.describe('Running session', () => {
+    test('is kept for the current day only', () => {
+        const { EP, store } = loadEP();
+        EP.session.save('t:trainer', { idx: 3 });
+        expect(EP.session.load('t:trainer')).toMatchObject({ idx: 3, date: EP.date.today() });
+
+        const saved = JSON.parse(store.get('ep_session_v1:t:trainer')!);
+        store.set('ep_session_v1:t:trainer', JSON.stringify({ ...saved, date: EP.date.addDays(EP.date.today(), -1) }));
+        expect(EP.session.load('t:trainer')).toBeNull();
+    });
+
+    test('broken data reads as no session', () => {
+        const { EP, store } = loadEP();
+        store.set('ep_session_v1:x', '{not json');
+        expect(EP.session.load('x')).toBeNull();
+        expect(EP.session.load('missing')).toBeNull();
+    });
+
+    test('a progress reset clears every session but nothing else', () => {
+        const { EP, store } = loadEP();
+        EP.session.save('a:trainer', { idx: 1 });
+        EP.session.save('daily', { idx: 2 });
+        store.set('ep_theme', 'dark');
+        EP.progress.reset();
+        expect([...store.keys()].filter(k => k.startsWith('ep_session_v1:'))).toEqual([]);
+        expect(store.get('ep_theme')).toBe('dark');
     });
 });

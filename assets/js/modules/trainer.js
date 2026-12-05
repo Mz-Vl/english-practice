@@ -10,9 +10,11 @@
  *   hideFilters?: true  — hide the filter row and the session stats (used by the daily mix: it has its own)
  *   restartLabel?      — text of the restart button
  *   ordered?: true      — keep the given order instead of shuffling (the daily mix is already prioritised)
+ *   session?: { key, pool? } — keep the running session in localStorage, so a page reload resumes it
+ *                       (same day only). pool: every question a saved queue may refer to (default: questions).
  *
  * Context (3rd render argument, optional):
- *   topicId            — used for data-topic on the quiz card
+ *   topicId            — used for data-topic on the quiz card; also turns on session keeping (<topicId>:trainer)
  *   onAnswer(q, ok)    — called after every answer (progress tracking)
  *   onRestart()        — replaces the default "restart" behaviour (daily mix builds a new queue)
  *
@@ -35,6 +37,8 @@
     const FB_BASE = 'mt-6 p-4 sm:p-5 rounded-2xl border animate-pop';
     const FB_OK = `${FB_BASE} bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-800/60 dark:text-emerald-100`;
     const FB_BAD = `${FB_BASE} bg-rose-50 border-rose-200 text-rose-950 dark:bg-rose-950/40 dark:border-rose-800/60 dark:text-rose-100`;
+
+    const qkey = q => `${q.__topicId || ''}:${q.id}`;
 
     function matches(question, match) {
         return Object.entries(match).every(([key, value]) => question[key] === value);
@@ -144,8 +148,61 @@
                 correct: 0,
                 answered: 0,
                 mistakes: [],
-                isAnswered: false
+                isAnswered: false,
+                selected: null,
+                finished: false
             };
+            // A topic page always keeps its session; other hosts opt in with data.session.
+            const session = data.session || (ctx.topicId ? { key: `${ctx.topicId}:trainer` } : null);
+            const sessionKey = session && session.key;
+
+            function saveSession() {
+                if (!sessionKey) return;
+                EP.session.save(sessionKey, {
+                    filter: state.filter,
+                    queue: state.queue.map(qkey),
+                    idx: state.idx,
+                    streak: state.streak,
+                    correct: state.correct,
+                    answered: state.answered,
+                    mistakes: state.mistakes.map(qkey),
+                    selected: state.isAnswered ? state.selected : null,
+                    finished: state.finished
+                });
+            }
+
+            /** Restores a saved session; false when there is none or it no longer matches the data. */
+            function restoreSession() {
+                if (!sessionKey) return false;
+                const saved = EP.session.load(sessionKey);
+                if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0) return false;
+                const byKey = new Map((session.pool || data.questions).map(q => [qkey(q), q]));
+                const queue = saved.queue.map(k => byKey.get(k));
+                const mistakes = (saved.mistakes || []).map(k => byKey.get(k));
+                const filterOk = saved.filter === 'all' || (data.filters || []).some(f => f.id === saved.filter);
+                const idxOk = Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < queue.length;
+                if (!filterOk || !idxOk || queue.includes(undefined) || mistakes.includes(undefined)) return false;
+
+                markFilter(saved.filter);
+                Object.assign(state, {
+                    queue, mistakes, idx: saved.idx,
+                    streak: saved.streak | 0, correct: saved.correct | 0, answered: saved.answered | 0
+                });
+                updateStats();
+                if (saved.finished) {
+                    showSummary();
+                } else {
+                    renderQuestion();
+                    const sel = saved.selected;
+                    // Repaint the answered state only: the answer was already counted and recorded.
+                    if (Number.isInteger(sel) && sel >= 0 && sel < queue[saved.idx].options.length) {
+                        state.isAnswered = true;
+                        state.selected = sel;
+                        paintAnswer(sel);
+                    }
+                }
+                return true;
+            }
 
             function questionsFor(filterId) {
                 if (filterId === 'all') return data.questions;
@@ -156,18 +213,21 @@
             function startSession(questions) {
                 Object.assign(state, { queue: data.ordered ? [...questions] : EP.util.shuffle(questions), idx: 0, streak: 0, correct: 0, answered: 0, mistakes: [] });
                 updateStats();
-                ref('summary').classList.add('hidden');
-                ref('card').classList.remove('hidden');
                 renderQuestion();
+                saveSession();
             }
 
-            function setFilter(filterId) {
+            function markFilter(filterId) {
                 state.filter = filterId;
                 container.querySelectorAll('[data-action="filter"]').forEach(btn => {
                     const active = btn.dataset.filter === filterId;
                     btn.className = active ? FILTER_ACTIVE : FILTER_IDLE;
                     btn.setAttribute('aria-pressed', String(active));
                 });
+            }
+
+            function setFilter(filterId) {
+                markFilter(filterId);
                 startSession(questionsFor(filterId));
             }
 
@@ -179,9 +239,13 @@
 
             function renderQuestion() {
                 state.isAnswered = false;
+                state.selected = null;
+                state.finished = false;
                 const q = state.queue[state.idx];
                 if (!q) return;
 
+                ref('summary').classList.add('hidden');
+                ref('card').classList.remove('hidden');
                 ref('feedback').classList.add('hidden');
                 // Stable hooks for progress tracking and tests (questions are shuffled).
                 ref('card').dataset.topic = q.__topicId || ctx.topicId || '';
@@ -204,10 +268,28 @@
             function answer(selected) {
                 if (state.isAnswered) return;
                 state.isAnswered = true;
+                state.selected = selected;
 
                 const q = state.queue[state.idx];
                 const isCorrect = selected === q.correct;
                 state.answered++;
+                if (isCorrect) {
+                    state.correct++;
+                    state.streak++;
+                } else {
+                    state.streak = 0;
+                    if (!state.mistakes.includes(q)) state.mistakes.push(q);
+                }
+                updateStats();
+                paintAnswer(selected);
+                saveSession();
+                if (typeof ctx.onAnswer === 'function') ctx.onAnswer(q, isCorrect);
+            }
+
+            /** Shows the answered state of the current question (no counting: also used on restore). */
+            function paintAnswer(selected) {
+                const q = state.queue[state.idx];
+                const isCorrect = selected === q.correct;
 
                 const blank = ref('blank');
                 if (blank) {
@@ -222,16 +304,6 @@
                     btn.disabled = true;
                     btn.className = i === q.correct ? OPT_CORRECT : (i === selected ? OPT_WRONG : OPT_DIMMED);
                 });
-
-                if (isCorrect) {
-                    state.correct++;
-                    state.streak++;
-                } else {
-                    state.streak = 0;
-                    if (!state.mistakes.includes(q)) state.mistakes.push(q);
-                }
-                updateStats();
-                if (typeof ctx.onAnswer === 'function') ctx.onAnswer(q, isCorrect);
 
                 const fb = ref('feedback');
                 fb.className = isCorrect ? FB_OK : FB_BAD;
@@ -249,11 +321,17 @@
 
             function next() {
                 state.idx++;
-                if (state.idx >= state.queue.length) showSummary();
-                else renderQuestion();
+                if (state.idx >= state.queue.length) {
+                    state.idx = state.queue.length - 1;
+                    showSummary();
+                } else {
+                    renderQuestion();
+                }
+                saveSession();
             }
 
             function showSummary() {
+                state.finished = true;
                 ref('card').classList.add('hidden');
                 ref('summary').classList.remove('hidden');
                 const acc = state.answered === 0 ? 0 : Math.round((state.correct / state.answered) * 100);
@@ -277,13 +355,16 @@
                         break;
                     }
                     case 'restart':
-                        if (typeof ctx.onRestart === 'function') ctx.onRestart();
+                        if (typeof ctx.onRestart === 'function') {
+                            if (sessionKey) EP.session.clear(sessionKey);
+                            ctx.onRestart();
+                        }
                         else setFilter(state.filter);
                         break;
                 }
             });
 
-            setFilter('all');
+            if (!restoreSession()) setFilter('all');
         }
     });
 })(window.EP);
