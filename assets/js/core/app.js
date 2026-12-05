@@ -107,6 +107,59 @@ window.EP = window.EP || {};
             });
         },
 
+        /**
+         * Puts `panel` right after the row of `active` among its siblings `items`
+         * (a grid or a wrapping flex row), so the details open under what was clicked.
+         * The panel must be a sibling of the items and span the full row.
+         * Hidden containers have no layout: call it again once visible (see onWidthChange).
+         */
+        placeAfterRow(panel, items, active) {
+            const list = [...items];
+            active.parentElement.appendChild(panel); // out of the way while measuring
+            const top = active.offsetTop;
+            let last = active;
+            for (let i = list.indexOf(active) + 1; i < list.length; i++) {
+                if (Math.abs(list[i].offsetTop - top) > 2) break;
+                last = list[i];
+            }
+            last.after(panel);
+        },
+
+        /** Calls fn when the element's width changes (resize, rotation, a hidden tab shown). */
+        onWidthChange(el, fn) {
+            if (typeof ResizeObserver !== 'function') {
+                window.addEventListener('resize', fn);
+                return;
+            }
+            let width = el.getBoundingClientRect().width;
+            new ResizeObserver(() => {
+                const w = el.getBoundingClientRect().width;
+                if (w !== width) {
+                    width = w;
+                    fn();
+                }
+            }).observe(el);
+        },
+
+        /**
+         * After a panel opened under a clicked button: keeps the button where the finger was
+         * (`topBefore` = its viewport top before the change) and brings the panel into view.
+         */
+        revealBelow(btn, panel, topBefore) {
+            const TOP_OFFSET = 140; // sticky header + tab bar
+            const shift = btn.getBoundingClientRect().top - topBefore;
+            if (shift) window.scrollBy(0, shift);
+            const btnTop = btn.getBoundingClientRect().top;
+            const panelTop = panel.getBoundingClientRect().top;
+            if (panelTop > window.innerHeight * 0.7) {
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const target = panelTop - btnTop < window.innerHeight * 0.45
+                    ? btnTop - TOP_OFFSET
+                    : panelTop - window.innerHeight * 0.3;
+                window.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+            }
+        },
+
         /** Restarts the element's pop-in CSS animation. */
         replayPop(el) {
             el.classList.remove('animate-pop');
