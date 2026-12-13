@@ -99,6 +99,11 @@ for (const topic of Object.values(topics)) {
                     expect(startX, `${where}: startX within the SVG`).toBeGreaterThanOrEqual(30);
                     expect(anchorX, `${where}: anchorX within the SVG`).toBeLessThanOrEqual(770);
                     expect(startX, `${where}: start is before the anchor`).toBeLessThan(anchorX);
+                    if (t.steps !== undefined) {
+                        // The animation has exactly three phases; each needs a short label.
+                        expect(t.steps, `${where}.steps`).toHaveLength(3);
+                        for (const label of t.steps) expect(typeof label === 'string' && label.length > 0 && label.length <= 40, `${where}.steps "${label}"`).toBe(true);
+                    }
                 }
             });
         }
