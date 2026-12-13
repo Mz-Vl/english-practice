@@ -32,12 +32,12 @@
         ]
     };
     const MIXED_PAST_NOW = tl('Минуле впливає на зараз', [
-        { kind: 'point', at: 18, label: 'If I had taken that job…', tone: 'violet' },
-        { kind: 'arrow', from: 20, to: 50, label: '…I would live in Berlin now', tone: 'amber' }
+        { kind: 'point', at: 18, tag: 'if + Past Perfect', label: 'If I had taken that job…', tone: 'violet' },
+        { kind: 'arrow', from: 20, to: 50, tag: 'would + V', label: '…I would live in Berlin now', tone: 'amber' }
     ], 'Умова в минулому (had + V3), результат зараз (would + V).');
     const MIXED_NOW_PAST = tl('Риса характеру вплинула на минуле', [
-        { kind: 'span', from: 0, to: 100, label: 'If I were braver (завжди)…', tone: 'violet' },
-        { kind: 'point', at: 24, label: '…I would have said yes', tone: 'amber' }
+        { kind: 'span', from: 0, to: 100, tag: 'if + Past Simple', label: 'If I were braver (завжди)…', tone: 'violet' },
+        { kind: 'point', at: 24, tag: 'would have + V3', label: '…I would have said yes', tone: 'amber' }
     ]);
     const IF_WHEN = {
         type: 'scale', title: 'Чи точно станеться?', from: 'Може, станеться', to: 'Точно станеться', gradient: 'certainty',

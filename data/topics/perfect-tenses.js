@@ -171,7 +171,7 @@
     const VERSUS_PAIRS = [
         {
             id: 'ps_vs_pp',
-            visual: tl('Закрито чи місток у зараз?', [{ kind: 'point', at: 22, label: 'watched it last night — закрита історія', tone: 'sky' }, { kind: 'arrow', from: 22, to: 50, label: 'have watched it — результат важливий зараз', tone: 'emerald' }], 'Стрілка до «зараз» — це Perfect.'),
+            visual: tl('Закрито чи місток у зараз?', [{ kind: 'point', at: 22, tag: 'Past Simple', label: 'watched it last night — закрита історія', tone: 'sky' }, { kind: 'arrow', from: 22, to: 50, tag: 'Present Perfect', label: 'have watched it — результат важливий зараз', tone: 'emerald' }], 'Стрілка до «зараз» — це Perfect.'),
             title: 'Past Simple vs Present Perfect',
             subtitle: 'Закритий факт у минулому чи живий результат зараз?',
             leftName: 'Past Simple',
@@ -188,7 +188,7 @@
         },
         {
             id: 'pp_vs_ppc',
-            visual: tl('Результат чи процес?', [{ kind: 'point', at: 40, label: "I've written 3 tests — результат, кількість", tone: 'emerald' }, { kind: 'span', from: 12, to: 50, label: "I've been writing tests — процес до зараз", tone: 'violet' }]),
+            visual: tl('Результат чи процес?', [{ kind: 'point', at: 40, tag: 'Present Perfect', label: "I've written 3 tests — результат, кількість", tone: 'emerald' }, { kind: 'span', from: 12, to: 50, tag: 'Present Perfect Continuous', label: "I've been writing tests — процес до зараз", tone: 'violet' }]),
             title: 'Present Perfect vs Present Perfect Continuous',
             subtitle: 'Кількість і фінал чи тривалість процесу?',
             leftName: 'Present Perfect',
@@ -205,7 +205,7 @@
         },
         {
             id: 'ps_vs_pastp',
-            visual: tl('Хто був раніше?', [{ kind: 'point', at: 14, label: 'had already left — ще раніше', tone: 'violet' }, { kind: 'point', at: 32, label: 'I arrived — точка відліку', tone: 'sky' }], 'Past Perfect — крок назад від іншої події в минулому.'),
+            visual: tl('Хто був раніше?', [{ kind: 'point', at: 14, tag: 'Past Perfect', label: 'had already left — ще раніше', tone: 'violet' }, { kind: 'point', at: 32, tag: 'Past Simple', label: 'I arrived — точка відліку', tone: 'sky' }], 'Past Perfect — крок назад від іншої події в минулому.'),
             title: 'Past Simple vs Past Perfect',
             subtitle: 'Хронологія по порядку чи стрибок ще глибше в минуле?',
             leftName: 'Past Simple',
@@ -222,7 +222,7 @@
         },
         {
             id: 'pc_vs_ppc',
-            visual: tl('У момент чи до моменту?', [{ kind: 'span', from: 22, to: 38, label: 'was working — саме тоді', tone: 'amber' }, { kind: 'span', from: 4, to: 30, label: 'had been working for 3 hours — до моменту', tone: 'violet' }, { kind: 'point', at: 30, label: 'when he came', tone: 'rose' }]),
+            visual: tl('У момент чи до моменту?', [{ kind: 'span', from: 22, to: 38, tag: 'Past Continuous', label: 'was working — саме тоді', tone: 'amber' }, { kind: 'span', from: 4, to: 30, tag: 'Past Perfect Continuous', label: 'had been working for 3 hours — до моменту', tone: 'violet' }, { kind: 'point', at: 30, tag: 'Past Simple', label: 'when he came', tone: 'rose' }]),
             title: 'Past Continuous vs Past Perfect Continuous',
             subtitle: 'Просто процес у момент чи тривалість ДО моменту?',
             leftName: 'Past Continuous',
@@ -239,7 +239,7 @@
         },
         {
             id: 'fs_vs_fp',
-            visual: tl('Колись тоді чи до дедлайну?', [{ kind: 'point', at: 76, label: 'will finish — колись тоді', tone: 'sky' }, { kind: 'arrow', from: 50, to: 72, label: 'will have finished — встигну до', tone: 'emerald' }, { kind: 'point', at: 78, label: 'by Friday', tone: 'rose' }]),
+            visual: tl('Колись тоді чи до дедлайну?', [{ kind: 'point', at: 76, tag: 'Future Simple', label: 'will finish — колись тоді', tone: 'sky' }, { kind: 'arrow', from: 50, to: 72, tag: 'Future Perfect', label: 'will have finished — встигну до', tone: 'emerald' }, { kind: 'point', at: 78, label: 'by Friday', tone: 'rose' }]),
             title: 'Future Simple vs Future Perfect',
             subtitle: 'Просто зроблю в майбутньому чи матиму готовий результат до години Х?',
             leftName: 'Future Simple',
