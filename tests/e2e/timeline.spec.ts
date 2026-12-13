@@ -183,6 +183,19 @@ test.describe('Versus', () => {
         }
     });
 
+    test('the timeline of every pair names both compared tenses', async ({ topic, page }) => {
+        await topic.open(TOPIC, 'versus');
+        const pairs: { id: string; leftName: string; rightName: string }[] =
+            await page.evaluate(id => (window as any).EP.topics[id].versus.pairs, TOPIC);
+        for (const pair of [...pairs.slice(1), pairs[0]]) {
+            await topic.versusButton(pair.id).click();
+            const tags = page.getByTestId('versus-visual').getByTestId('visual-timeline-tag');
+            const texts = await tags.allTextContents();
+            expect(texts, pair.id).toContain(pair.leftName);
+            expect(texts, pair.id).toContain(pair.rightName);
+        }
+    });
+
     test('a second click on the open pair hides the comparison', async ({ topic, page }) => {
         await topic.open(TOPIC, 'versus');
         const pairs: { id: string; title: string }[] = await page.evaluate(id => (window as any).EP.topics[id].versus.pairs, TOPIC);

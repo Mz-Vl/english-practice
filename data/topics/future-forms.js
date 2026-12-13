@@ -38,8 +38,8 @@
         'Правильно ✓', [T("I'll text you"), T('when'), T('I'), T('get home', 'get home', true)],
         'Will живе тільки в головній частині речення.');
     const AT_VS_BY = tl('В процесі чи вже готово?', [
-        { kind: 'span', from: 66, to: 86, label: "at 3 pm I'll be running tests", tone: 'violet' },
-        { kind: 'arrow', from: 50, to: 72, label: "by 3 pm I'll have finished", tone: 'emerald' },
+        { kind: 'span', from: 66, to: 86, tag: 'Future Continuous', label: "at 3 pm I'll be running tests", tone: 'violet' },
+        { kind: 'arrow', from: 50, to: 72, tag: 'Future Perfect', label: "by 3 pm I'll have finished", tone: 'emerald' },
         { kind: 'point', at: 76, label: '3 pm', tone: 'rose' }
     ], 'at — у самому процесі; by — до цього моменту вже готово.');
 
@@ -149,7 +149,7 @@
         },
         {
             id: 'was_going_to', column: 'going',
-            visual: tl('Збирався, але…', [{ kind: 'arrow', from: 12, to: 34, label: 'I was going to call you…', tone: 'violet' }, { kind: 'point', at: 36, label: '…but I forgot ✗', tone: 'rose' }]),
+            visual: tl('Збирався, але…', [{ kind: 'arrow', from: 12, to: 34, tag: 'was going to', label: 'I was going to call you…', tone: 'violet' }, { kind: 'point', at: 36, tag: 'Past Simple', label: '…but I forgot ✗', tone: 'rose' }]),
             name: 'Збирався, але…', short: 'was going to',
             flow: [{ label: 'Що', value: 'план у минулому' }, { label: 'Результат', value: 'не відбувся' }],
             formula: [

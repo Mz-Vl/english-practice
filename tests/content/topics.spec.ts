@@ -41,6 +41,34 @@ test.describe('Explanation texts', () => {
     }
 });
 
+test.describe('Timeline pictures in tense topics', () => {
+    // A shared line with several tenses must say which example is which tense (user feedback).
+    // Rose marks are reference moments ("by Friday", "at 8 pm") and may stay untagged.
+    const TENSE_TOPICS = ['perfect-tenses', 'present-past', 'future-forms', 'conditionals'];
+
+    function timelines(node: any, out: any[] = []): any[] {
+        if (Array.isArray(node)) node.forEach(n => timelines(n, out));
+        else if (node && typeof node === 'object') {
+            if (node.type === 'timeline' && Array.isArray(node.marks)) out.push(node);
+            else Object.values(node).forEach(v => timelines(v, out));
+        }
+        return out;
+    }
+
+    for (const id of TENSE_TOPICS) {
+        test(`${id}: every example on a multi-tense line is tagged with its tense`, () => {
+            expect(topics[id], id).toBeTruthy();
+            for (const visual of timelines(topics[id])) {
+                const examples = visual.marks.filter((m: any) => m.tone !== 'rose');
+                if (new Set(examples.map((m: any) => m.tone)).size < 2) continue;
+                for (const m of examples) {
+                    expect(typeof m.tag === 'string' && m.tag.trim().length > 0, `"${visual.title}": "${m.label}" has no tag`).toBe(true);
+                }
+            }
+        });
+    }
+});
+
 test.describe('Topic registry', () => {
     test('topic IDs are unique and statuses are valid', () => {
         expect(duplicates(registry.map(t => t.id))).toEqual([]);

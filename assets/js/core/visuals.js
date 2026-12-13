@@ -10,7 +10,9 @@
  *               { type:'scale', title, from, to, gradient?, stops:[{ label, note? }], active?:[label], caption? }
  *   timeline  — past / now / future axis with spans, points, repeated dots and arrows
  *               { type:'timeline', title, now?:0-100, axis?:[left, now, right],
- *                 marks:[{ kind:'span'|'dots'|'point'|'arrow', from?, to?, at?, label, tone? }], caption? }
+ *                 marks:[{ kind:'span'|'dots'|'point'|'arrow', from?, to?, at?, label, tone?, tag? }], caption? }
+ *               tag: what the mark is (a tense or a form, e.g. 'Past Simple') — shown as a chip before the
+ *                    label, so it is clear which tense each example on a shared line belongs to
  *   transform — a sentence that rebuilds itself into another one (word order, backshift…)
  *               { type:'transform', title, fromLabel, toLabel, from:[token], to:[token], caption? }
  *               token: 'word' or { t:'word', k?:'unique key', hl?:true }
@@ -120,7 +122,9 @@
         }
         return `
             <div data-testid="visual-timeline-mark">
-                <div class="text-[11px] sm:text-xs font-semibold leading-tight mb-1 ${t.text}" style="margin-left:${labelLeft}%">${esc(m.label)}</div>
+                <div class="text-[11px] sm:text-xs font-semibold leading-tight mb-1 ${t.text}" style="margin-left:${labelLeft}%">${m.tag
+                    ? `<span data-testid="visual-timeline-tag" class="inline-block mr-1 mb-0.5 px-1.5 py-px rounded-md border text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap ${t.box}">${esc(m.tag)}</span>`
+                    : ''}${esc(m.label)}</div>
                 <div class="relative h-4">${shape}</div>
             </div>`;
     }
@@ -128,7 +132,7 @@
     function timeline(spec) {
         const now = spec.now !== undefined ? spec.now : 50;
         const axis = spec.axis || ['Минуле', 'Зараз', 'Майбутнє'];
-        const alt = `${spec.title}: ${spec.marks.map(m => m.label).join('; ')}.`;
+        const alt = `${spec.title}: ${spec.marks.map(m => (m.tag ? `${m.tag} — ${m.label}` : m.label)).join('; ')}.`;
         return `
             <figure class="${FIGURE}" data-visual="timeline" data-testid="visual-timeline" role="group" aria-label="${esc(alt)}">
                 ${head(spec)}

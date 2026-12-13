@@ -32,22 +32,22 @@
     const at = (scale, active, caption) => Object.assign({}, scale, { active }, caption ? { caption } : {});
 
     const OVERVIEW_TL = tl('Simple vs Continuous на одній лінії', [
-        { kind: 'dots', from: 4, to: 96, label: 'I work — регулярно, завжди', tone: 'emerald' },
-        { kind: 'span', from: 44, to: 57, label: "I'm working — саме зараз", tone: 'violet' },
-        { kind: 'point', at: 22, label: 'I worked — один раз, завершено', tone: 'sky' },
-        { kind: 'span', from: 8, to: 32, label: 'I was working — тривало тоді', tone: 'amber' }
+        { kind: 'dots', from: 4, to: 96, tag: 'Present Simple', label: 'I work — регулярно, завжди', tone: 'emerald' },
+        { kind: 'span', from: 44, to: 57, tag: 'Present Continuous', label: "I'm working — саме зараз", tone: 'violet' },
+        { kind: 'point', at: 22, tag: 'Past Simple', label: 'I worked — один раз, завершено', tone: 'sky' },
+        { kind: 'span', from: 8, to: 32, tag: 'Past Continuous', label: 'I was working — тривало тоді', tone: 'amber' }
     ], 'Крапки — повторюється. Смуга — триває. Точка — сталося й закінчилося.');
     const WORK_TL = tl('Постійно чи тимчасово?', [
-        { kind: 'dots', from: 4, to: 96, label: 'I work from home — так завжди', tone: 'emerald' },
-        { kind: 'span', from: 40, to: 62, label: "I'm working from the office this week", tone: 'violet' }
+        { kind: 'dots', from: 4, to: 96, tag: 'Present Simple', label: 'I work from home — так завжди', tone: 'emerald' },
+        { kind: 'span', from: 40, to: 62, tag: 'Present Continuous', label: "I'm working from the office this week", tone: 'violet' }
     ]);
     const PAST_TL = tl('Точка чи смуга в минулому?', [
-        { kind: 'point', at: 24, label: 'I fixed the bug — сталося, завершено', tone: 'sky' },
-        { kind: 'span', from: 8, to: 36, label: 'I was fixing the bug — тривало', tone: 'amber' }
+        { kind: 'point', at: 24, tag: 'Past Simple', label: 'I fixed the bug — сталося, завершено', tone: 'sky' },
+        { kind: 'span', from: 8, to: 36, tag: 'Past Continuous', label: 'I was fixing the bug — тривало', tone: 'amber' }
     ]);
     const INTERRUPT_TL = tl('Фон і подія, що перервала', [
-        { kind: 'span', from: 8, to: 40, label: 'while I was cooking — фон', tone: 'amber' },
-        { kind: 'point', at: 28, label: 'when the phone rang — подія', tone: 'rose' }
+        { kind: 'span', from: 8, to: 40, tag: 'Past Continuous', label: 'while I was cooking — фон', tone: 'amber' },
+        { kind: 'point', at: 28, tag: 'Past Simple', label: 'when the phone rang — подія', tone: 'rose' }
     ], 'Довге (смуга) — Past Continuous, коротке (точка) — Past Simple.');
 
     // -------------------------------------------------------------
@@ -263,7 +263,7 @@
         // ---------- Past Continuous ----------
         {
             id: 'pac_moment', column: 'pac',
-            visual: tl('Процес у момент минулого', [{ kind: 'span', from: 10, to: 38, label: 'I was having dinner', tone: 'amber' }, { kind: 'point', at: 24, label: 'at 8 pm', tone: 'rose' }]),
+            visual: tl('Процес у момент минулого', [{ kind: 'span', from: 10, to: 38, tag: 'Past Continuous', label: 'I was having dinner', tone: 'amber' }, { kind: 'point', at: 24, label: 'at 8 pm', tone: 'rose' }]),
             name: 'Тривало в момент у минулому', short: 'Past Continuous',
             flow: [{ label: 'Коли', value: 'at 8 pm yesterday' }, { label: 'Форма', value: 'was / were + V-ing' }],
             formula: [
@@ -297,7 +297,7 @@
         },
         {
             id: 'pac_parallel', column: 'pac',
-            visual: tl('Дві дії одночасно', [{ kind: 'span', from: 8, to: 38, label: 'I was coding…', tone: 'amber' }, { kind: 'span', from: 8, to: 38, label: '…while she was testing', tone: 'violet' }]),
+            visual: tl('Дві дії одночасно', [{ kind: 'span', from: 8, to: 38, tag: 'Past Continuous', label: 'I was coding…', tone: 'amber' }, { kind: 'span', from: 8, to: 38, tag: 'Past Continuous', label: '…while she was testing', tone: 'violet' }]),
             name: 'Дві паралельні дії', short: 'while + Past Continuous',
             flow: [{ label: 'Зв\'язка', value: 'while' }, { label: 'Обидві', value: 'тривали одночасно' }],
             formula: [
@@ -365,7 +365,7 @@
         },
         {
             id: 'schedule_vs_plan',
-            visual: tl('Розклад чи домовленість', [{ kind: 'point', at: 76, label: 'The train leaves at 7:40 — розклад', tone: 'sky' }, { kind: 'arrow', from: 50, to: 76, label: "I'm leaving at 7:40 — мій план", tone: 'violet' }]),
+            visual: tl('Розклад чи домовленість', [{ kind: 'point', at: 76, tag: 'Present Simple', label: 'The train leaves at 7:40 — розклад', tone: 'sky' }, { kind: 'arrow', from: 50, to: 76, tag: 'Present Continuous', label: "I'm leaving at 7:40 — мій план", tone: 'violet' }]),
             title: 'It leaves vs I\'m leaving',
             subtitle: 'Майбутнє без will',
             leftName: 'Present Simple', leftTag: 'Розклад',
@@ -410,7 +410,7 @@
         },
         {
             id: 'live_vs_living',
-            visual: tl('Постійно чи тимчасово?', [{ kind: 'span', from: 0, to: 100, label: 'I live in Kyiv — мій дім', tone: 'emerald' }, { kind: 'span', from: 40, to: 62, label: "I'm living in Lviv for now", tone: 'violet' }]),
+            visual: tl('Постійно чи тимчасово?', [{ kind: 'span', from: 0, to: 100, tag: 'Present Simple', label: 'I live in Kyiv — мій дім', tone: 'emerald' }, { kind: 'span', from: 40, to: 62, tag: 'Present Continuous', label: "I'm living in Lviv for now", tone: 'violet' }]),
             title: 'I live vs I\'m living',
             subtitle: 'Постійно чи тимчасово?',
             leftName: 'Present Simple', leftTag: 'Постійно',
