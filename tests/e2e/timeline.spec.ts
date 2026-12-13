@@ -38,7 +38,8 @@ test.describe('Tense map', () => {
         const tenses: { id: string; name: string; category: string; timeline: { anchorLabel: string } }[] =
             await page.evaluate(id => (window as any).EP.topics[id].timeline.items, TOPIC);
 
-        for (const tense of tenses) {
+        // The first tense is open by default (a click on it would hide it): visit it last.
+        for (const tense of [...tenses.slice(1), tenses[0]]) {
             await topic.tenseButton(tense.id).click();
 
             await expect(topic.timelineBadge).toHaveText(tense.name);
@@ -87,6 +88,40 @@ test.describe('Tense map', () => {
         await expect(topic.timelineSteps.first()).toContainText('Дія відбулась');
         await topic.tenseButton('present_perfect_cont').click();
         await expect(topic.timelineSteps.first()).toContainText('Процес стартував');
+    });
+
+    test('the last step names the moment of its own time: now, past or future', async ({ topic }) => {
+        const lastStep: [string, RegExp][] = [
+            ['present_perfect', /зараз/i],
+            ['present_perfect_cont', /зараз/i],
+            ['past_perfect', /минулому/],
+            ['past_perfect_cont', /минулому/],
+            ['future_perfect', /дедлайну/],
+            ['future_perfect_cont', /майбутньому/]
+        ];
+        for (const [id, moment] of lastStep.reverse()) {
+            await topic.tenseButton(id).click();
+            await expect(topic.timelineSteps.last()).toContainText(moment);
+        }
+    });
+
+    test('a second click on the open tense hides the diagram, a third shows it again', async ({ topic, page }) => {
+        const panel = page.getByTestId('timeline-panel');
+        const button = topic.tenseButton('past_perfect_cont');
+
+        await button.click();
+        await expect(panel).toBeVisible();
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+        await button.click();
+        await expect(panel).toBeHidden();
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+        await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+        await button.click();
+        await expect(panel).toBeVisible();
+        await expect(topic.timelineBadge).toHaveText('Past Perfect Continuous');
+        await expect.poll(() => topic.stepStates()).toEqual(['done', 'done', 'done']);
     });
 
     test('rapid tense switching does not break the animation', async ({ topic }) => {
@@ -139,12 +174,29 @@ test.describe('Versus', () => {
 
         await expect(topic.versusTitle).toHaveText(pairs[0].title);
 
-        for (const pair of pairs) {
+        // The first pair is open by default (a click on it would hide it): visit it last.
+        for (const pair of [...pairs.slice(1), pairs[0]]) {
             await topic.versusButton(pair.id).click();
             await expect(topic.versusTitle).toHaveText(pair.title);
             await expect(topic.versusButton(pair.id)).toHaveAttribute('aria-pressed', 'true');
             await expect(topic.section('versus')).toContainText('Швидкий тест у голові');
         }
+    });
+
+    test('a second click on the open pair hides the comparison', async ({ topic, page }) => {
+        await topic.open(TOPIC, 'versus');
+        const pairs: { id: string; title: string }[] = await page.evaluate(id => (window as any).EP.topics[id].versus.pairs, TOPIC);
+        const card = page.getByTestId('versus-card');
+        const first = topic.versusButton(pairs[0].id);
+
+        await expect(card).toBeVisible();
+        await first.click();
+        await expect(card).toBeHidden();
+        await expect(first).toHaveAttribute('aria-expanded', 'false');
+
+        await topic.versusButton(pairs[1].id).click();
+        await expect(card).toBeVisible();
+        await expect(topic.versusTitle).toHaveText(pairs[1].title);
     });
 
     test('the comparison opens right under the chosen pair', async ({ topic, page }) => {

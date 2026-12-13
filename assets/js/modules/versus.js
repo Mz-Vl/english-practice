@@ -74,9 +74,9 @@
                 </div>
                 <div class="flex flex-wrap gap-2" data-testid="versus-selector">
                     ${data.pairs.map(p => `
-                        <button type="button" data-action="select" data-id="${esc(p.id)}" data-testid="versus-btn-${esc(p.id)}" class="${BTN_IDLE}">${esc(p.title)}</button>`).join('')}
+                        <button type="button" data-action="select" data-id="${esc(p.id)}" data-testid="versus-btn-${esc(p.id)}" aria-controls="ep-versus-card" class="${BTN_IDLE}">${esc(p.title)}</button>`).join('')}
                 </div>
-                <div data-ref="card" data-testid="versus-card" role="region" aria-live="polite" class="basis-full w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>`;
+                <div data-ref="card" id="ep-versus-card" data-testid="versus-card" role="region" aria-live="polite" class="basis-full w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>`;
 
             const card = container.querySelector('[data-ref="card"]');
             const row = container.querySelector('[data-testid="versus-selector"]');
@@ -93,11 +93,13 @@
                 const btn = buttonOf(id);
                 const topBefore = btn.getBoundingClientRect().top;
                 place();
+                card.classList.remove('hidden');
                 card.setAttribute('aria-label', pair.title);
                 container.querySelectorAll('[data-action="select"]').forEach(btn => {
                     const active = btn.dataset.id === id;
                     btn.className = active ? BTN_ACTIVE : BTN_IDLE;
                     btn.setAttribute('aria-pressed', String(active));
+                    btn.setAttribute('aria-expanded', String(active));
                 });
                 card.innerHTML = pairCard(pair);
                 EP.visuals.mount(card.querySelector('[data-ref="pair-visual"]'), pair.visual);
@@ -106,8 +108,20 @@
 
             container.addEventListener('click', e => {
                 const el = e.target.closest('[data-action="select"]');
-                if (el && container.contains(el)) select(el.dataset.id, { reveal: true });
+                if (!el || !container.contains(el)) return;
+                // A second click on the open pair hides the comparison (like the tense map).
+                if (el.dataset.id === currentId && !card.classList.contains('hidden')) collapse();
+                else select(el.dataset.id, { reveal: true });
             });
+
+            function collapse() {
+                card.classList.add('hidden');
+                buttons().forEach(btn => {
+                    btn.className = BTN_IDLE;
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.setAttribute('aria-expanded', 'false');
+                });
+            }
 
             select(data.pairs[0].id);
             EP.util.onWidthChange(row, place);

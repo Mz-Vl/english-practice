@@ -33,6 +33,7 @@
             exampleEn: 'I <span class="text-emerald-400 underline decoration-2 underline-offset-4">have lost</span> my keys, so I can’t open the door.',
             exampleUa: 'Я загубив ключі, тому (зараз) не можу відчинити двері.',
             exampleWhy: 'Неважливо, коли саме випали ключі. Важливо, що зараз я стою під дверима без них — це прямий наслідок у теперішньому.',
+            steps: ['Дія відбулась', 'Місток до ЗАРАЗ', 'Результат є зараз'],
             timeline: {
                 type: 'point_bridge',
                 startX: 230,
@@ -56,6 +57,7 @@
             exampleEn: 'When we arrived at the cinema, the movie <span class="text-emerald-400 underline decoration-2 underline-offset-4">had already started</span>.',
             exampleUa: 'Коли ми приїхали в кінотеатр, фільм уже почався.',
             exampleWhy: 'Є дві події в минулому: 1) фільм почався (раніше — Past Perfect), 2) ми приїхали (пізніше — Past Simple).',
+            steps: ['Дія №1 відбулась', 'Місток до дії №2', 'Результат на момент у минулому'],
             timeline: {
                 type: 'past_sequence',
                 startX: 130,
@@ -79,6 +81,7 @@
             exampleEn: 'Don’t worry, I <span class="text-emerald-400 underline decoration-2 underline-offset-4">will have finished</span> the report by 6 PM.',
             exampleUa: 'Не хвилюйся, я вже закінчу звіт до 18:00.',
             exampleWhy: '18:00 — це майбутній дедлайн. На цей час звіт уже лежатиме готовим (завершений результат у майбутньому).',
+            steps: ['Дія відбудеться', 'Місток до дедлайну', 'Результат до дедлайну'],
             timeline: {
                 type: 'future_deadline',
                 startX: 460,
@@ -102,6 +105,7 @@
             exampleEn: 'It <span class="text-amber-400 underline decoration-2 underline-offset-4">has been raining</span> since morning, and the streets are wet.',
             exampleUa: 'Дощ іде з самого ранку, і вулиці мокрі.',
             exampleWhy: 'Дощ почався вранці (минуле) і йде досі (зараз). Акцент на тривалості процесу (since morning).',
+            steps: ['Процес стартував', 'Триває без перерви', 'Досі триває зараз'],
             timeline: {
                 type: 'duration_to_now',
                 startX: 160,
@@ -125,6 +129,7 @@
             exampleEn: 'He was exhausted because he <span class="text-amber-400 underline decoration-2 underline-offset-4">had been driving</span> for 8 hours.',
             exampleUa: 'Він був виснажений, бо був за кермом (їхав) 8 годин поспіль.',
             exampleWhy: 'У минулому він був втомлений (якір). Чому? Бо ДО цього моменту тривав процес водіння протягом 8 годин.',
+            steps: ['Процес стартував', 'Тривав без перерви', 'Тривав до моменту в минулому'],
             timeline: {
                 type: 'duration_to_past',
                 startX: 90,
@@ -148,6 +153,7 @@
             exampleEn: 'By next month, I <span class="text-amber-400 underline decoration-2 underline-offset-4">will have been living</span> in Kyiv for 5 years.',
             exampleUa: 'Наступного місяця виповниться 5 років, як я живу в Києві.',
             exampleWhy: 'Є майбутня точка відліку (наступний місяць) і тривалість процесу до неї (5 років проживання).',
+            steps: ['Процес стартував', 'Триватиме без перерви', 'Триватиме до моменту в майбутньому'],
             timeline: {
                 type: 'duration_to_future',
                 startX: 220,

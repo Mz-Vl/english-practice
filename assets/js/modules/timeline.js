@@ -8,6 +8,8 @@
  *   steps?: { perfect: [3 labels], continuous: [3 labels] }  — animation step labels (defaults provided)
  *   items: [{ id, name, shortTime, category: 'perfect'|'continuous', badgeText, essence, nuance,
  *             formula, markers[], scenarioTag, exampleEn (HTML), exampleUa, exampleWhy,
+ *             steps?: [3 labels]  — this tense's own step labels (the 3rd step names its moment:
+ *                                   now / a past moment / a future moment); overrides topic steps
  *             timeline: { startX, anchorX, startLabel, anchorLabel, subNote } }]
  */
 (function (EP) {
@@ -82,7 +84,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="tense-selector">
                     ${data.items.map(t => `
-                        <button type="button" data-action="select" data-id="${esc(t.id)}" data-testid="tense-btn-${esc(t.id)}" class="${BTN_IDLE}">
+                        <button type="button" data-action="select" data-id="${esc(t.id)}" data-testid="tense-btn-${esc(t.id)}" aria-controls="ep-timeline-panel" class="${BTN_IDLE}">
                             <div class="flex items-center justify-between w-full">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${esc(t.shortTime)}</span>
                                 <span class="w-2.5 h-2.5 rounded-full ${(TONES[t.category] || TONES.perfect).dot}"></span>
@@ -93,7 +95,7 @@
                 </div>
             </div>
 
-            <div data-ref="panel" data-testid="timeline-panel" role="region" aria-live="polite" class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm overflow-hidden">
+            <div data-ref="panel" id="ep-timeline-panel" data-testid="timeline-panel" role="region" aria-live="polite" class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2">
                         <span data-ref="badge" data-testid="timeline-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold"></span>
@@ -307,7 +309,7 @@
      * Returns a stop function (called before the next draw).
      */
     function drawTimeline(layer, stepsList, tense, stepLabels) {
-        const labels = stepLabels || DEFAULT_STEPS[tense.category] || DEFAULT_STEPS.perfect;
+        const labels = tense.steps || stepLabels || DEFAULT_STEPS[tense.category] || DEFAULT_STEPS.perfect;
         layer.innerHTML = timelineMarkup(tense);
         renderSteps(stepsList, tense, labels);
 
@@ -409,6 +411,7 @@
                 const btn = buttonOf(id);
                 const topBefore = btn.getBoundingClientRect().top;
                 place();
+                ref('panel').classList.remove('hidden');
                 ref('panel').setAttribute('aria-label', tense.name);
                 if (reveal) EP.util.revealBelow(btn, ref('panel'), topBefore);
 
@@ -416,6 +419,7 @@
                     const active = btn.dataset.id === id;
                     btn.className = active ? BTN_ACTIVE : BTN_IDLE;
                     btn.setAttribute('aria-pressed', String(active));
+                    btn.setAttribute('aria-expanded', String(active));
                 });
 
                 const tone = TONES[tense.category] || TONES.perfect;
@@ -443,10 +447,24 @@
                 const el = e.target.closest('[data-action]');
                 if (!el || !container.contains(el)) return;
                 const action = el.dataset.action;
-                if (action === 'select') select(el.dataset.id, { reveal: true });
+                if (action === 'select') {
+                    // A second click on the open tense hides its diagram (like the overview cards).
+                    if (el.dataset.id === currentId && !ref('panel').classList.contains('hidden')) collapse();
+                    else select(el.dataset.id, { reveal: true });
+                }
                 if (action === 'replay' && currentId) select(currentId);
                 if (action === 'toggle-cheat') ref('cheat').classList.toggle('hidden');
             });
+
+            function collapse() {
+                stopAnimation();
+                ref('panel').classList.add('hidden');
+                buttons().forEach(btn => {
+                    btn.className = BTN_IDLE;
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.setAttribute('aria-expanded', 'false');
+                });
+            }
 
             select(data.items[0].id);
             EP.util.onWidthChange(grid, place);
