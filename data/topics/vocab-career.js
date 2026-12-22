@@ -248,7 +248,11 @@
         W(60, 'adj', 'lasting', 'тривалий, довготривалий', 'Мета навчання.',
             'Daily practice gives a [[lasting]] result, not a one-week effect.',
             'Щоденна практика дає тривалий результат, а не ефект на тиждень.',
-            'Lasting impression, effect, relationship — те, що зберігається надовго.')
+            'Lasting impression, effect, relationship — те, що зберігається надовго.'),
+        W(61, 'adj', 'convincing', 'переконливий', 'Просиш у менеджера ще одного тестувальника.',
+            'She made a [[convincing]] case for hiring a second QA engineer.',
+            'Вона переконливо аргументувала, чому варто найняти другого QA-інженера.',
+            'Convince someone (to do sth) — переконати; convincing — переконливий (аргумент, доказ); convinced — переконаний (про людину): I\'m convinced that…')
     ];
 
     EP.registerTopic({

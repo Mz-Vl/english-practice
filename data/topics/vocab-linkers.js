@@ -77,7 +77,15 @@
         W(17, 'phrase', 'resort to', 'вдаватися до (крайніх заходів)', 'Обговорення тайм-аутів у тестах.',
             'Don\'t [[resort to]] fixed waits; wait for the element instead.',
             'Не вдавайтеся до фіксованих очікувань — краще чекайте на елемент.',
-            'Resort to something / doing something — використати як останній варіант. Після to — іменник або -ing.')
+            'Resort to something / doing something — використати як останній варіант. Після to — іменник або -ing.'),
+        W(18, 'adv', 'seldom', 'рідко, зрідка', 'Правила релізів у команді.',
+            'We [[seldom]] release on Fridays: nobody wants to fix bugs on the weekend.',
+            'Ми рідко релізимо в п\'ятницю: ніхто не хоче лагодити баги на вихідних.',
+            'Книжне rarely. Стоїть перед основним дієсловом: we seldom release. На початку речення вмикає інверсію: Seldom do we release… (тема «Inversion»).', { syn: 'rarely' }),
+        W(19, 'adv', 'scarcely', 'ледве, майже не', 'Поганий зв\'язок на дзвінку.',
+            'The connection was so bad that I could [[scarcely]] hear the client.',
+            'Зв\'язок був такий поганий, що я ледве чув клієнта.',
+            'Те саме, що hardly: уже заперечне, тому без not (не «couldn\'t scarcely»). Scarcely had I… when — інверсія «ледве… як» (тема «Inversion»).', { syn: 'rarely' })
     ];
 
     EP.registerTopic({

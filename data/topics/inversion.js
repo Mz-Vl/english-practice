@@ -26,7 +26,29 @@
             <span class="text-slate-400">→</span>
             <span class="${CELL} bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">дієслово</span>
         </div>
-        <p class="mt-3 text-sm">Як у питанні: <i>Have I ever seen…?</i> → <b><i>Never have I seen…</i></b>. Немає допоміжного? Додай <b>do / does / did</b>: <i>I rarely work late</i> → <b><i>Rarely do I work late</i></b>.</p>`;
+        <p class="mt-3 text-sm">Як у питанні: <i>Have I ever seen…?</i> → <b><i>Never have I seen…</i></b>.</p>`;
+
+    // A gentle start: the inversion is built in the same 3 steps every time, so learn them first.
+    const STEP = 'flex gap-2.5 items-start';
+    const NUM = 'shrink-0 w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center';
+    const startHtml = `
+        <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-indigo-100 dark:border-indigo-900/60 space-y-2.5 text-sm" data-testid="inversion-start">
+            <div class="font-bold text-slate-900 dark:text-white">🪜 Збираємо інверсію за 3 кроки</div>
+            <div class="${STEP}"><span class="${NUM}">1</span><span>Звичайне речення: <i>I <b>rarely</b> work late.</i></span></div>
+            <div class="${STEP}"><span class="${NUM}">2</span><span>Слово-тригер — на початок: <i><b>Rarely</b> … I work late.</i></span></div>
+            <div class="${STEP}"><span class="${NUM}">3</span><span>Далі як у питанні: допоміжне + підмет. Немає допоміжного — бери <b>do / does / did</b>: <i><b>Rarely do I work</b> late.</i></span></div>
+        </div>`;
+    const orderHtml = `
+        <div class="p-3.5 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-indigo-100 dark:border-indigo-900/60 text-sm" data-testid="inversion-order">
+            <div class="font-bold text-slate-900 dark:text-white mb-1.5">🌱 Вчи в такому порядку — від легкого до складного</div>
+            <ol class="list-decimal pl-5 space-y-1">
+                <li><b>So do I / Neither am I</b> — коротка розмовна інверсія, ти вже її чуєш щодня.</li>
+                <li><b>Never / Rarely / Seldom</b> + допоміжне + підмет.</li>
+                <li><b>Had I / Should you / Were I</b> — умовні речення без if.</li>
+                <li><b>Only when / Not until / No sooner / Hardly / Scarcely</b> — найскладніше, залиш наостанок.</li>
+            </ol>
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">У тренажері є фільтр «🌱 Для початку» — тільки прості питання.</p>
+        </div>`;
 
     // Memory pictures (rendered by assets/js/core/visuals.js).
     const tl = (title, marks, caption) => ({ type: 'timeline', title, marks, caption });
@@ -569,6 +591,38 @@
             translation: 'Автотести не лише заощаджують час, а й зменшують кількість багів.',
             options: ['also', 'too', 'either', 'neither'], correct: 0, tenseName: 'but … also',
             explanation: 'Друга частина: but + S + also + V.', visualHint: 'Not only…, but … also'
+        },
+        {
+            id: 25, type: 'negative', tricky: false, category: 'Seldom + does',
+            context: 'Розповідаєш про колегу, який майже завжди працює з дому.',
+            sentence: 'Seldom ___ to the office on Fridays.',
+            translation: 'Він рідко приходить в офіс по п\'ятницях.',
+            options: ['does he come', 'he comes', 'comes he', 'he does come'], correct: 0, tenseName: 'Seldom + do / does / did',
+            explanation: 'Seldom = rarely. Present Simple без допоміжного → does + he + come (без -s: його вже взяло does).', visualHint: 'Seldom + does + S + V'
+        },
+        {
+            id: 26, type: 'negative', tricky: true, category: 'Scarcely … when',
+            context: 'Згадуєш невдалий реліз: проблеми почалися одразу.',
+            sentence: 'Scarcely ___ the release when the first bug report arrived.',
+            translation: 'Ледве ми завершили реліз, як прийшов перший баг-репорт.',
+            options: ['had we finished', 'we had finished', 'did we finish', 'have we finished'], correct: 0, tenseName: 'Scarcely had … when',
+            explanation: 'Scarcely = hardly: перша дія в Past Perfect з інверсією (had we finished), друга — when + Past Simple.', visualHint: 'Scarcely had S V3 … when'
+        },
+        {
+            id: 27, type: 'negative', tricky: true, category: 'Scarcely → when',
+            context: 'Розповідаєш, як тебе висмикнули з обідньої перерви.',
+            sentence: 'Scarcely had I sat down for lunch ___ my phone rang.',
+            translation: 'Ледве я сів обідати, як задзвонив телефон.',
+            options: ['when', 'than', 'then', 'that'], correct: 0, tenseName: 'scarcely / hardly → when',
+            explanation: 'Scarcely і hardly — у парі з WHEN. Than — тільки після no sooner.', visualHint: 'scarcely → when, no sooner → than'
+        },
+        {
+            id: 28, type: 'negative', tricky: true, category: 'Seldom у середині',
+            context: 'Звичайна розмова про графік роботи.',
+            sentence: 'We ___ work on weekends — only before big releases.',
+            translation: 'Ми рідко працюємо на вихідних — тільки перед великими релізами.',
+            options: ['seldom', 'do seldom', 'seldom are', 'seldom does'], correct: 0, tenseName: 'S + seldom + V',
+            explanation: 'Інверсія лише тоді, коли seldom стоїть НА ПОЧАТКУ речення. У середині — звичайний порядок: We seldom work.', visualHint: 'початок → інверсія, середина → ні'
         }
     ];
 
@@ -687,6 +741,20 @@
             translation: 'Лише тоді я зрозумів, наскільки важливе тестування.',
             answers: ['did I understand'], hint: 'did + I + базова форма.',
             explanation: 'Only then did I understand.'
+        },
+        {
+            id: 'w17', category: 'Seldom does', context: 'Описуєш спокійний продукт у звіті.',
+            sentence: 'Seldom ___ after a release.', verb: 'the app / crash, Present',
+            translation: 'Застосунок рідко падає після релізу.',
+            answers: ['does the app crash'], hint: 'Немає допоміжного → does; дієслово без -s.',
+            explanation: 'Seldom на початку → does the app crash.'
+        },
+        {
+            id: 'w18', category: 'Scarcely had … when', context: 'Розповідаєш про перший робочий день.',
+            sentence: 'Scarcely ___ my laptop when the first meeting started.', verb: 'I / open, Past Perfect',
+            translation: 'Ледве я відкрив ноутбук, як почалася перша зустріч.',
+            answers: ['had I opened'], hint: 'Had + I + V3; у парі — when.',
+            explanation: 'Scarcely → had I opened … when.'
         }
     ];
 
@@ -706,6 +774,8 @@
                 html: [
                     'Коли речення починається із заперечного чи обмежувального слова (<i>never, rarely, only when, not until</i>) або з умовного <i>had / should / were</i> замість <i>if</i>, допоміжне дієслово стає <b>перед</b> підметом.',
                     schemeHtml,
+                    startHtml,
+                    orderHtml,
                     'Так звучать промови, звіти, ділові листи й емоційні історії. А в розмові ти щодня кажеш <i>So do I</i> й <i>Neither am I</i> — це теж інверсія.'
                 ]
             },
@@ -728,6 +798,7 @@
         trainer: {
             tabLabel: '🎯 Тренажер',
             filters: [
+                { id: 'easy', label: '🌱 Для початку', match: { tricky: false } },
                 { id: 'negative', label: 'Never, Only, Not until…', match: { type: 'negative' } },
                 { id: 'conditional', label: 'Had / Should / Were', match: { type: 'conditional' } },
                 { id: 'short', label: 'So do I / Neither am I', match: { type: 'short' } },
