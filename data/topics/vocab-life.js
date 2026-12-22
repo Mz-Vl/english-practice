@@ -160,7 +160,11 @@
         W(38, 'verb', 'vary', 'відрізнятися, змінюватися', 'Ціни на квитки.',
             'Ticket prices [[vary]] depending on the season.',
             'Ціни на квитки різняться залежно від сезону.',
-            'Vary from … to … / vary depending on… Прикметник various — різні, variable — змінний.')
+            'Vary from … to … / vary depending on… Прикметник various — різні, variable — змінний.'),
+        W(39, 'verb', 'light', 'запалювати', 'Вечір біля моря.',
+            'We collected some wood and [[lit]] a fire on the beach.',
+            'Ми назбирали дров і розпалили багаття на пляжі.',
+            'Неправильне дієслово: light – lit – lit (рідше lighted). Light a fire / a candle / a cigarette. Не плутай з іменником light — світло — і прикметником light — легкий.')
     ];
 
     EP.registerTopic({

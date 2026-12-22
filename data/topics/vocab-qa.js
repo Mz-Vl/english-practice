@@ -229,7 +229,19 @@
         W(55, 'verb', 'exploit', 'використати (вразливість); експлуатувати', 'Звіт пентестера.',
             'An attacker could [[exploit]] this bug to read other users\' orders.',
             'Зловмисник міг би використати цей баг, щоб читати замовлення інших користувачів.',
-            'Exploit a vulnerability — скористатися вразливістю. Також «експлуатувати людей» (негативно) і нейтрально — exploit an opportunity.')
+            'Exploit a vulnerability — скористатися вразливістю. Також «експлуатувати людей» (негативно) і нейтрально — exploit an opportunity.'),
+        W(56, 'noun', 'retrieval', 'отримання, вилучення (даних); пошук', 'Повільний звіт.',
+            'The report is slow because data [[retrieval]] from the old database takes 10 seconds.',
+            'Звіт повільний, бо отримання даних зі старої бази займає 10 секунд.',
+            'Від retrieve — дістати, знайти й повернути. В AI: RAG = retrieval-augmented generation — генерація з опорою на знайдені документи. Сам retrieval — це пошук, а не генерація.'),
+        W(57, 'verb', 'enforce', 'забезпечувати дотримання (правил), запроваджувати примусово', 'Правила оформлення коду.',
+            'Our CI pipeline [[enforces]] the code style: a PR with lint errors can\'t be merged.',
+            'Наш CI-пайплайн стежить за стилем коду: PR з помилками лінтера не змерджиш.',
+            'Enforce a rule / law / policy — зробити так, щоб правило справді виконувалось. «Примусити когось щось зробити» — force / make someone do something.'),
+        W(58, 'noun', 'gibberish', 'нісенітниця, тарабарщина', 'Незрозуміле повідомлення про помилку.',
+            'For users, the error message "NullRef 0x8004" is complete [[gibberish]].',
+            'Для користувачів повідомлення «NullRef 0x8004» — суцільна тарабарщина.',
+            'Текст чи мова, яких неможливо зрозуміти: talk gibberish, sound like gibberish. Вимова: /ˈdʒɪbərɪʃ/ («джибериш»).')
     ];
 
     EP.registerTopic({

@@ -148,7 +148,11 @@
         W(35, 'verb', 'grill', 'допитувати, «засипати» питаннями', 'Складна співбесіда.',
             'The interviewers [[grilled]] me about my automation framework.',
             'Інтерв\'юери засипали мене питаннями про мій фреймворк автоматизації.',
-            'Розмовне переносне від «смажити на грилі». Саме grill someone (без down).')
+            'Розмовне переносне від «смажити на грилі». Саме grill someone (без down).'),
+        W(36, 'phrase', 'utter a word', 'вимовити (хоч) слово', 'Мовчазний свідок у суді.',
+            'The witness sat silently and didn\'t [[utter a word]] during the trial.',
+            'Свідок сидів мовчки й не вимовив ні слова за весь процес.',
+            'Дієслово utter — вимовити звук чи слово, зазвичай із запереченням: not utter a word. Прикметник utter — «цілковитий»: utter chaos (окреме слово в цьому списку).')
     ];
 
     EP.registerTopic({
